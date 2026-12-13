@@ -123,70 +123,74 @@ export function TestingTab({ project, onRefreshProject }) {
   const latest = reports[0] || null;
   const latestId = latest?._id || latest?.id;
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    setFeedback({ type: "", message: "" });
-    try {
-      const pCount = Math.max(0, Number(passedTests) || 0);
-      const fCount = Math.max(0, Number(failedTests) || 0);
-      const bCount = Math.max(0, Number(blockedTests) || 0);
-      const tCount = Math.max(0, Number(totalTests) || pCount + fCount + bCount);
+  const buildPayload = () => {
+    const pCount = Math.max(0, Number(passedTests) || 0);
+    const fCount = Math.max(0, Number(failedTests) || 0);
+    const bCount = Math.max(0, Number(blockedTests) || 0);
+    const tCount = Math.max(0, Number(totalTests) || pCount + fCount + bCount);
 
-      const generatedCases = [];
-      for (let i = 1; i <= pCount; i++) {
+    const generatedCases = [];
+    for (let i = 1; i <= pCount; i++) {
+      generatedCases.push({
+        name: `Passed Test Case #${i}`,
+        expectedResult: "Expected behavior verified",
+        actualResult: "Passed as expected",
+        status: "passed",
+      });
+    }
+    for (let i = 1; i <= fCount; i++) {
+      generatedCases.push({
+        name: `Failed Test Case #${i}`,
+        expectedResult: "Expected behavior verified",
+        actualResult: "Failed during validation",
+        status: "failed",
+      });
+    }
+    for (let i = 1; i <= bCount; i++) {
+      generatedCases.push({
+        name: `Blocked Test Case #${i}`,
+        expectedResult: "Expected behavior verified",
+        actualResult: "Blocked by dependency",
+        status: "blocked",
+      });
+    }
+    if (generatedCases.length === 0 && tCount > 0) {
+      for (let i = 1; i <= tCount; i++) {
         generatedCases.push({
-          name: `Passed Test Case #${i}`,
+          name: `Test Case #${i}`,
           expectedResult: "Expected behavior verified",
           actualResult: "Passed as expected",
           status: "passed",
         });
       }
-      for (let i = 1; i <= fCount; i++) {
-        generatedCases.push({
-          name: `Failed Test Case #${i}`,
-          expectedResult: "Expected behavior verified",
-          actualResult: "Failed during validation",
-          status: "failed",
-        });
-      }
-      for (let i = 1; i <= bCount; i++) {
-        generatedCases.push({
-          name: `Blocked Test Case #${i}`,
-          expectedResult: "Expected behavior verified",
-          actualResult: "Blocked by dependency",
-          status: "blocked",
-        });
-      }
-      if (generatedCases.length === 0 && tCount > 0) {
-        for (let i = 1; i <= tCount; i++) {
-          generatedCases.push({
-            name: `Test Case #${i}`,
-            expectedResult: "Expected behavior verified",
-            actualResult: "Passed as expected",
-            status: "passed",
-          });
-        }
-      }
+    }
 
-      const bugEntries = bugsFound
-        .split(/\n/)
-        .map((line) => line.trim())
-        .filter((line) => line.length >= 3)
-        .map((line) => ({
-          description: line,
-          severity: "medium",
-          status: "open",
-        }));
+    const bugEntries = bugsFound
+      .split(/\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length >= 3)
+      .map((line) => ({
+        description: line,
+        severity: "medium",
+        status: "open",
+      }));
 
-      const payload = {
-        title: title.trim(),
-        description: description.trim(),
-        testingMethod: testingMethod.trim(),
-        testingSummary: testingSummary.trim(),
-        ...(generatedCases.length > 0 ? { testCases: generatedCases } : {}),
-        ...(bugEntries.length > 0 ? { bugsFound: bugEntries } : {}),
-      };
+    return {
+      title: title.trim(),
+      description: description.trim(),
+      testingMethod: testingMethod.trim(),
+      testingSummary: testingSummary.trim(),
+      ...(generatedCases.length > 0 ? { testCases: generatedCases } : {}),
+      ...(bugEntries.length > 0 ? { bugsFound: bugEntries } : {}),
+    };
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setFeedback({ type: "", message: "" });
+    try {
+      const payload = buildPayload();
       if (latestId) {
         await updateTestReport(latestId, payload);
         setFeedback({ type: "success", message: "Test report updated." });
@@ -226,10 +230,38 @@ export function TestingTab({ project, onRefreshProject }) {
     }
   };
 
+  const validateBeforeSubmit = () => {
+    if (title.trim().length < 3) return "Report Title must be at least 3 characters.";
+    if (testingMethod.trim().length < 10) {
+      return "Testing Method must be at least 10 characters (e.g. 'Integration testing and field trials').";
+    }
+    if (!testingSummary.trim()) return "Please enter a Testing Summary before submitting.";
+    const totalCount =
+      (Number(totalTests) || 0) +
+      (Number(passedTests) || 0) +
+      (Number(failedTests) || 0) +
+      (Number(blockedTests) || 0);
+    if (totalCount <= 0) {
+      return "Enter at least 1 test case count (Total, Passed, Failed, or Blocked) before submitting.";
+    }
+    const evidenceItems = latest?.testEvidence || latest?.evidence || [];
+    if (!Array.isArray(evidenceItems) || evidenceItems.length === 0) {
+      return "Please upload at least one test evidence file in the Test Evidence section below before submitting.";
+    }
+    return "";
+  };
+
   const handleSubmit = async () => {
     if (!latestId) return;
+    const validationErr = validateBeforeSubmit();
+    if (validationErr) {
+      setFeedback({ type: "error", message: validationErr });
+      return;
+    }
     setBusy(true);
+    setFeedback({ type: "", message: "" });
     try {
+      await updateTestReport(latestId, buildPayload());
       await submitTestReport(latestId);
       setFeedback({ type: "success", message: "Test report submitted!" });
       reload();
@@ -242,8 +274,15 @@ export function TestingTab({ project, onRefreshProject }) {
 
   const handleResubmit = async () => {
     if (!latestId) return;
+    const validationErr = validateBeforeSubmit();
+    if (validationErr) {
+      setFeedback({ type: "error", message: validationErr });
+      return;
+    }
     setBusy(true);
+    setFeedback({ type: "", message: "" });
     try {
+      await updateTestReport(latestId, buildPayload());
       await resubmitTestReport(latestId, resubmitNote.trim());
       setResubmitNote("");
       setFeedback({ type: "success", message: "Test report resubmitted." });
@@ -329,16 +368,17 @@ export function TestingTab({ project, onRefreshProject }) {
                 id="tr-title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Sprint 3 Integration & Field Test Report"
                 required
               />
             </div>
             <div className="form-group">
-              <label htmlFor="tr-method">Testing Method *</label>
+              <label htmlFor="tr-method">Testing Method (min 10 chars) *</label>
               <input
                 id="tr-method"
                 value={testingMethod}
                 onChange={(e) => setTestingMethod(e.target.value)}
-                placeholder="e.g. Field Testing + Integration Suite"
+                placeholder="e.g. Field Testing + Automated Integration Suite"
                 required
               />
             </div>
@@ -351,6 +391,7 @@ export function TestingTab({ project, onRefreshProject }) {
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe the scope of testing, modules covered, and test conditions..."
               required
             />
           </div>
@@ -362,6 +403,7 @@ export function TestingTab({ project, onRefreshProject }) {
               rows={2}
               value={testingSummary}
               onChange={(e) => setTestingSummary(e.target.value)}
+              placeholder="Summarize overall test outcomes, pass rate, and readiness..."
               required
             />
           </div>
@@ -385,6 +427,7 @@ export function TestingTab({ project, onRefreshProject }) {
                 min={0}
                 value={totalTests}
                 onChange={(e) => setTotalTests(e.target.value)}
+                placeholder="e.g. 12"
               />
             </div>
             <div className="form-group">
@@ -395,6 +438,7 @@ export function TestingTab({ project, onRefreshProject }) {
                 min={0}
                 value={passedTests}
                 onChange={(e) => setPassedTests(e.target.value)}
+                placeholder="e.g. 10"
               />
             </div>
             <div className="form-group">
@@ -405,6 +449,7 @@ export function TestingTab({ project, onRefreshProject }) {
                 min={0}
                 value={failedTests}
                 onChange={(e) => setFailedTests(e.target.value)}
+                placeholder="e.g. 2"
               />
             </div>
             <div className="form-group">
@@ -415,18 +460,19 @@ export function TestingTab({ project, onRefreshProject }) {
                 min={0}
                 value={blockedTests}
                 onChange={(e) => setBlockedTests(e.target.value)}
+                placeholder="e.g. 0"
               />
             </div>
           </div>
 
           <div className="form-group">
-            <label htmlFor="tr-bugs">Bugs Found</label>
+            <label htmlFor="tr-bugs">Bugs Found (one per line)</label>
             <textarea
               id="tr-bugs"
               rows={2}
               value={bugsFound}
               onChange={(e) => setBugsFound(e.target.value)}
-              placeholder="List any bugs or issues discovered..."
+              placeholder="One bug per line, e.g. Sensor timeout when offline for >5 mins"
             />
           </div>
 
@@ -457,6 +503,7 @@ export function TestingTab({ project, onRefreshProject }) {
                 id="tr-resubmit"
                 value={resubmitNote}
                 onChange={(e) => setResubmitNote(e.target.value)}
+                placeholder="Briefly describe the changes you made..."
               />
             </div>
             <button type="button" onClick={handleResubmit} disabled={busy} className="btn-primary">

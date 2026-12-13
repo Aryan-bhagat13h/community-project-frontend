@@ -394,6 +394,18 @@ export function ReviewInterface({
               <div className="fact-box"><span className="fact-label">Failed</span><span className="fact-value">{submission.failedTests ?? "—"}</span></div>
               <div className="fact-box"><span className="fact-label">Blocked</span><span className="fact-value">{submission.blockedTests ?? "—"}</span></div>
             </div>
+            {Array.isArray(submission.bugsFound) && submission.bugsFound.length > 0 ? (
+              <div>
+                <p><strong>Bugs Found:</strong></p>
+                <ul className="compact-list">
+                  {submission.bugsFound.map((b, idx) => (
+                    <li key={b._id || idx} className="compact-list-item">
+                      <span>{typeof b === "string" ? b : b.description}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         ) : null}
 

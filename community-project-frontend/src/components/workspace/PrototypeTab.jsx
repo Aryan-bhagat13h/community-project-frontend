@@ -30,6 +30,8 @@ export function PrototypeTab({ project, onRefreshProject }) {
   const [type, setType] = useState("software");
   const [technologiesText, setTechnologiesText] = useState("");
   const [completedFeaturesText, setCompletedFeaturesText] = useState("");
+  const [testingSummary, setTestingSummary] = useState("");
+  const [testingResults, setTestingResults] = useState("");
   const [demoUrl, setDemoUrl] = useState("");
   const [repositoryUrl, setRepositoryUrl] = useState("");
   const [files, setFiles] = useState([]);
@@ -67,6 +69,8 @@ export function PrototypeTab({ project, onRefreshProject }) {
           setCompletedFeaturesText(
             Array.isArray(latest.completedFeatures) ? latest.completedFeatures.join(", ") : ""
           );
+          setTestingSummary(latest.testingSummary || "");
+          setTestingResults(latest.testingResults || "");
           setDemoUrl(latest.demoUrl || "");
           setRepositoryUrl(latest.repositoryUrl || "");
           try {
@@ -81,6 +85,8 @@ export function PrototypeTab({ project, onRefreshProject }) {
           setType("software");
           setTechnologiesText("");
           setCompletedFeaturesText("");
+          setTestingSummary("");
+          setTestingResults("");
           setDemoUrl("");
           setRepositoryUrl("");
           setReviewFeedback(null);
@@ -110,26 +116,30 @@ export function PrototypeTab({ project, onRefreshProject }) {
   const latest = prototypes[0] || null;
   const latestId = latest?._id || latest?.id;
 
+  const buildPayload = () => ({
+    title: title.trim(),
+    description: description.trim(),
+    type: type.trim(),
+    technologies: technologiesText
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+    completedFeatures: completedFeaturesText
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+    ...(testingSummary.trim() ? { testingSummary: testingSummary.trim() } : {}),
+    ...(testingResults.trim() ? { testingResults: testingResults.trim() } : {}),
+    ...(demoUrl.trim() ? { demoUrl: demoUrl.trim() } : {}),
+    ...(repositoryUrl.trim() ? { repositoryUrl: repositoryUrl.trim() } : {}),
+  });
+
   const handleSave = async (e) => {
     e.preventDefault();
     setBusy(true);
     setFeedback({ type: "", message: "" });
     try {
-      const payload = {
-        title: title.trim(),
-        description: description.trim(),
-        type: type.trim(),
-        technologies: technologiesText
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean),
-        completedFeatures: completedFeaturesText
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean),
-        ...(demoUrl.trim() ? { demoUrl: demoUrl.trim() } : {}),
-        ...(repositoryUrl.trim() ? { repositoryUrl: repositoryUrl.trim() } : {}),
-      };
+      const payload = buildPayload();
       if (latestId) {
         await updatePrototype(latestId, payload);
         setFeedback({ type: "success", message: "Prototype updated." });
@@ -175,10 +185,30 @@ export function PrototypeTab({ project, onRefreshProject }) {
     }
   };
 
+  const validateBeforeSubmit = () => {
+    if (title.trim().length < 3) return "Prototype Title must be at least 3 characters.";
+    if (!type.trim()) return "Please enter a Prototype Type (software, hardware, or hybrid).";
+    if (!description.trim()) return "Please enter a Prototype Description.";
+    if (!completedFeaturesText.trim()) return "Please list at least one Completed Feature (comma-separated).";
+    if (type.trim().toLowerCase() === "software" && !repositoryUrl.trim()) {
+      return "Repository URL is required for software prototypes (e.g. https://github.com/org/repo).";
+    }
+    if (!testingSummary.trim()) return "Please enter a Testing Summary before submitting.";
+    if (!testingResults.trim()) return "Please enter Testing Results before submitting.";
+    return "";
+  };
+
   const handleSubmit = async () => {
     if (!latestId) return;
+    const validationErr = validateBeforeSubmit();
+    if (validationErr) {
+      setFeedback({ type: "error", message: validationErr });
+      return;
+    }
     setBusy(true);
+    setFeedback({ type: "", message: "" });
     try {
+      await updatePrototype(latestId, buildPayload());
       await submitPrototype(latestId);
       setFeedback({ type: "success", message: "Prototype submitted for review!" });
       reload();
@@ -191,8 +221,15 @@ export function PrototypeTab({ project, onRefreshProject }) {
 
   const handleResubmit = async () => {
     if (!latestId) return;
+    const validationErr = validateBeforeSubmit();
+    if (validationErr) {
+      setFeedback({ type: "error", message: validationErr });
+      return;
+    }
     setBusy(true);
+    setFeedback({ type: "", message: "" });
     try {
+      await updatePrototype(latestId, buildPayload());
       await resubmitPrototype(latestId, resubmitNote.trim());
       setResubmitNote("");
       setFeedback({ type: "success", message: "Prototype resubmitted." });
@@ -248,6 +285,7 @@ export function PrototypeTab({ project, onRefreshProject }) {
                 id="proto-title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Sensor Hub v1.0 Prototype"
                 required
               />
             </div>
@@ -257,7 +295,7 @@ export function PrototypeTab({ project, onRefreshProject }) {
                 id="proto-type"
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                placeholder="software, hardware, hybrid"
+                placeholder="software, hardware, or hybrid"
                 required
               />
             </div>
@@ -270,6 +308,7 @@ export function PrototypeTab({ project, onRefreshProject }) {
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe what this prototype builds, its core modules, and current capabilities..."
               required
             />
           </div>
@@ -281,6 +320,7 @@ export function PrototypeTab({ project, onRefreshProject }) {
               value={technologiesText}
               onChange={(e) => setTechnologiesText(e.target.value)}
               disabled={!editable}
+              placeholder="e.g. React, Node.js, MongoDB, MQTT"
             />
           </div>
 
@@ -313,9 +353,34 @@ export function PrototypeTab({ project, onRefreshProject }) {
                 type="url"
                 value={repositoryUrl}
                 onChange={(e) => setRepositoryUrl(e.target.value)}
+                disabled={!editable}
                 placeholder="https://github.com/..."
               />
             </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="proto-tsum">Testing Summary (required to submit)</label>
+            <textarea
+              id="proto-tsum"
+              rows={2}
+              value={testingSummary}
+              onChange={(e) => setTestingSummary(e.target.value)}
+              disabled={!editable}
+              placeholder="Summarize how you tested the prototype..."
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="proto-tres">Testing Results (required to submit)</label>
+            <textarea
+              id="proto-tres"
+              rows={2}
+              value={testingResults}
+              onChange={(e) => setTestingResults(e.target.value)}
+              disabled={!editable}
+              placeholder="Describe key test outcomes and metrics..."
+            />
           </div>
 
           <div className="actions-row">
@@ -345,6 +410,7 @@ export function PrototypeTab({ project, onRefreshProject }) {
                 id="proto-resubmit"
                 value={resubmitNote}
                 onChange={(e) => setResubmitNote(e.target.value)}
+                placeholder="Briefly describe what you updated after feedback..."
               />
             </div>
             <button type="button" onClick={handleResubmit} disabled={busy} className="btn-primary">

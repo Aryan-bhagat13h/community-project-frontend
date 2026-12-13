@@ -114,24 +114,37 @@ export function FinalReportTab({ project, onRefreshProject }) {
 
   const reportId = report?._id || report?.id;
 
+  const buildPayload = () => {
+    const objectivesAchieved = objectivesText
+      .split(/[\n,]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    return {
+      title: title.trim(),
+      executiveSummary: executiveSummary.trim(),
+      objectivesAchieved,
+      methodology: methodology.trim(),
+      ...(impactAnalysis.trim() ? { impactAnalysis: impactAnalysis.trim() } : {}),
+      conclusion: conclusion.trim(),
+    };
+  };
+
+  const validateBeforeSubmit = () => {
+    if (title.trim().length < 3) return "Final Report Title must be at least 3 characters.";
+    if (executiveSummary.trim().length < 20) return "Executive Summary must be at least 20 characters.";
+    if (!objectivesText.trim()) return "Please list at least one Objective Achieved.";
+    if (methodology.trim().length < 10) return "Methodology must be at least 10 characters.";
+    if (conclusion.trim().length < 10) return "Conclusion must be at least 10 characters.";
+    return "";
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     setBusy(true);
     setFeedback({ type: "", message: "" });
     try {
-      const objectivesAchieved = objectivesText
-        .split(/[\n,]/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      const payload = {
-        title: title.trim(),
-        executiveSummary: executiveSummary.trim(),
-        objectivesAchieved,
-        methodology: methodology.trim(),
-        ...(impactAnalysis.trim() ? { impactAnalysis: impactAnalysis.trim() } : {}),
-        conclusion: conclusion.trim(),
-      };
+      const payload = buildPayload();
       if (reportId) {
         await updateFinalReport(reportId, payload);
         setFeedback({ type: "success", message: "Final report updated." });
@@ -169,8 +182,15 @@ export function FinalReportTab({ project, onRefreshProject }) {
 
   const handleSubmit = async () => {
     if (!reportId) return;
+    const validationErr = validateBeforeSubmit();
+    if (validationErr) {
+      setFeedback({ type: "error", message: validationErr });
+      return;
+    }
     setBusy(true);
+    setFeedback({ type: "", message: "" });
     try {
+      await updateFinalReport(reportId, buildPayload());
       await submitFinalReport(reportId);
       setFeedback({ type: "success", message: "Final report submitted for review!" });
       reload();
@@ -183,8 +203,15 @@ export function FinalReportTab({ project, onRefreshProject }) {
 
   const handleResubmit = async () => {
     if (!reportId) return;
+    const validationErr = validateBeforeSubmit();
+    if (validationErr) {
+      setFeedback({ type: "error", message: validationErr });
+      return;
+    }
     setBusy(true);
+    setFeedback({ type: "", message: "" });
     try {
+      await updateFinalReport(reportId, buildPayload());
       await resubmitFinalReport(reportId, resubmitNote.trim());
       setResubmitNote("");
       setFeedback({ type: "success", message: "Final report resubmitted." });
@@ -242,7 +269,14 @@ export function FinalReportTab({ project, onRefreshProject }) {
         <form onSubmit={handleSave} className="auth-form">
           <div className="form-group">
             <label htmlFor="fr-title">Title *</label>
-            <input id="fr-title" value={title} onChange={(e) => setTitle(e.target.value)} disabled={!editable} required />
+            <input
+              id="fr-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              disabled={!editable}
+              placeholder="e.g. Community Water Quality Platform — Final Project Report"
+              required
+            />
           </div>
           <div className="form-group">
             <label htmlFor="fr-exec">Executive Summary (min 20 chars) *</label>
@@ -252,6 +286,7 @@ export function FinalReportTab({ project, onRefreshProject }) {
               value={executiveSummary}
               onChange={(e) => setExecutiveSummary(e.target.value)}
               disabled={!editable}
+              placeholder="Summarize the problem, your solution, and key outcomes (at least 20 characters)..."
               required
             />
           </div>
@@ -263,7 +298,7 @@ export function FinalReportTab({ project, onRefreshProject }) {
               value={objectivesText}
               onChange={(e) => setObjectivesText(e.target.value)}
               disabled={!editable}
-              placeholder="e.g. Real-time telemetry, Automated alerts"
+              placeholder="e.g. Real-time telemetry, Automated alerts, Community dashboard"
               required
             />
           </div>
@@ -275,6 +310,7 @@ export function FinalReportTab({ project, onRefreshProject }) {
               value={methodology}
               onChange={(e) => setMethodology(e.target.value)}
               disabled={!editable}
+              placeholder="Explain the engineering approach, tools, and validation process..."
               required
             />
           </div>
@@ -286,6 +322,7 @@ export function FinalReportTab({ project, onRefreshProject }) {
               value={impactAnalysis}
               onChange={(e) => setImpactAnalysis(e.target.value)}
               disabled={!editable}
+              placeholder="Describe measurable community impact, adoption, or sustainability..."
             />
           </div>
           <div className="form-group">
@@ -296,6 +333,7 @@ export function FinalReportTab({ project, onRefreshProject }) {
               value={conclusion}
               onChange={(e) => setConclusion(e.target.value)}
               disabled={!editable}
+              placeholder="Summarize key learnings, limitations, and future scope..."
               required
             />
           </div>
@@ -327,6 +365,7 @@ export function FinalReportTab({ project, onRefreshProject }) {
                 id="fr-resubmit"
                 value={resubmitNote}
                 onChange={(e) => setResubmitNote(e.target.value)}
+                placeholder="Briefly describe the revisions made..."
               />
             </div>
             <button type="button" onClick={handleResubmit} disabled={busy} className="btn-primary">

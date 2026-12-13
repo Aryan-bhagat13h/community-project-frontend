@@ -248,7 +248,10 @@ export function FacultyProjectDetailsPage() {
                     <li key={r._id || r.id} className="compact-list-item">
                       <div>
                         <p className="item-title">{r.title}</p>
-                        <p className="item-sub">{r.testingSummary}</p>
+                        {r.testingSummary ? <p className="item-sub">{r.testingSummary}</p> : null}
+                        <p className="item-sub">
+                          Total: {r.totalTests ?? 0} • Passed: {r.passedTests ?? 0} • Failed: {r.failedTests ?? 0} • Blocked: {r.blockedTests ?? 0}
+                        </p>
                       </div>
                       <StatusBadge value={r.reviewStatus || r.status} />
                     </li>

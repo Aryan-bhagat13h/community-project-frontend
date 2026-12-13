@@ -207,6 +207,7 @@ export function ProposalTab({ project, onRefreshProject }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               disabled={!editable}
+              placeholder="e.g. Smart Water Quality Monitoring Network"
               required
             />
           </div>
@@ -220,7 +221,7 @@ export function ProposalTab({ project, onRefreshProject }) {
               value={peopleAffected}
               onChange={(e) => setPeopleAffected(e.target.value)}
               disabled={!editable}
-              placeholder="e.g. 500"
+              placeholder="Estimated number of people impacted (e.g. 500)"
               required
             />
           </div>
@@ -233,6 +234,7 @@ export function ProposalTab({ project, onRefreshProject }) {
               value={solutionDescription}
               onChange={(e) => setSolutionDescription(e.target.value)}
               disabled={!editable}
+              placeholder="Describe the proposed solution and how it addresses the community problem..."
               required
             />
           </div>
@@ -245,6 +247,7 @@ export function ProposalTab({ project, onRefreshProject }) {
               value={howItWorks}
               onChange={(e) => setHowItWorks(e.target.value)}
               disabled={!editable}
+              placeholder="Explain the architecture, workflow, and key steps of your solution..."
               required
             />
           </div>

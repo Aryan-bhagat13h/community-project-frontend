@@ -33,7 +33,8 @@ const NAV_ITEMS = [
 ];
 
 export function FacultyLayout() {
-  const { user, logout } = useAuth();
+  const { user, profile, logout } = useAuth();
+  const avatarUrl = profile?.profilePhoto || profile?.profile?.profilePhoto;
   const { unreadCount } = useNotifications();
   const navigate = useNavigate();
   const location = useLocation();
@@ -123,7 +124,11 @@ export function FacultyLayout() {
 
         <div className="sidebar-user-card">
           <div className="sidebar-avatar" aria-hidden="true">
-            {(user?.fullname || user?.username || "F").charAt(0).toUpperCase()}
+            {avatarUrl ? (
+              <img src={avatarUrl} alt="" className="sidebar-avatar-img" />
+            ) : (
+              (user?.fullname || user?.username || "F").charAt(0).toUpperCase()
+            )}
           </div>
           <div className="sidebar-user-info">
             <p className="sidebar-user-name">{user?.fullname || user?.username}</p>

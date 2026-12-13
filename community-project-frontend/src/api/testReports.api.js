@@ -25,8 +25,10 @@ export async function updateTestReport(testReportId, payload) {
   return response.data;
 }
 
-export async function deleteTestReport(testReportId) {
-  const response = await api.delete(`/test-reports/${testReportId}`);
+export async function deleteTestReport(testReportId, deleteReason) {
+  const response = await api.delete(`/test-reports/${testReportId}`, {
+    data: { deleteReason },
+  });
   return response.data;
 }
 
