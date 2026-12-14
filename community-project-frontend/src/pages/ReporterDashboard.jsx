@@ -79,71 +79,75 @@ export function ReporterDashboard() {
 
   return (
     <div className="portal-page">
-      <div className="portal-page-header">
-        <div>
-          <h1 className="portal-title">
-            Welcome, {user?.fullname || user?.username}
-          </h1>
-          <p className="portal-subtitle">
-            Submit civic challenges, upload evidence, and track solution progress.
-          </p>
+      <div className="reporter-hero-grid">
+        <div className="studio-hero" style={{ alignItems: "flex-start", flexDirection: "column" }}>
+          <div>
+            <span className="editorial-index editorial-index-dark">01 // COMMUNITY IMPACT DESK</span>
+            <h1 className="portal-title">
+              Welcome, {user?.fullname || user?.username}
+            </h1>
+            <p className="portal-subtitle">
+              Submit civic challenges, upload evidence, and track solution progress.
+            </p>
+          </div>
+          <div className="portal-header-actions">
+            <Link to="/reporter/problems/create" className="btn-primary-link">
+              <PlusCircle size={16} aria-hidden="true" />
+              Submit a New Problem
+            </Link>
+            <Link to="/reporter/problems" className="btn-secondary-link">
+              <FileText size={16} aria-hidden="true" />
+              My Submissions
+            </Link>
+          </div>
         </div>
-        <div className="portal-header-actions">
-          <Link to="/reporter/problems" className="btn-secondary-link">
-            <FileText size={16} aria-hidden="true" />
-            My Submissions
-          </Link>
-          <Link to="/reporter/problems/create" className="btn-primary-link">
-            <PlusCircle size={16} aria-hidden="true" />
-            Submit a New Problem
-          </Link>
-        </div>
+
+        {/* Quick Track by Problem ID */}
+        <section className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div>
+            <span className="editorial-index">DIRECT LOOKUP</span>
+            <h2 style={{ marginTop: 0 }}>Track Problem Status</h2>
+            <p className="muted-note" style={{ marginBottom: "1rem" }}>
+              Jump straight to any submitted challenge using its Problem ID.
+            </p>
+          </div>
+          <form onSubmit={handleTrackSubmit} className="toolbar-row" style={{ marginBottom: 0 }}>
+            <input
+              type="text"
+              value={trackId}
+              onChange={(e) => setTrackId(e.target.value)}
+              placeholder="Enter a Problem ID to track its lifecycle..."
+              className="search-bar-input"
+              aria-label="Problem ID"
+            />
+            <button type="submit" className="btn-secondary">
+              <Search size={15} aria-hidden="true" /> Track Status
+            </button>
+          </form>
+        </section>
       </div>
 
-      {/* Stats */}
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span className="stat-value">{listUnavailable ? "—" : problems.length}</span>
-          <span className="stat-label">Total Submitted</span>
+      {/* Submission Telemetry */}
+      <div className="telemetry-strip">
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{listUnavailable ? "—" : problems.length}</span>
+          <span className="telemetry-lbl">Total Submitted</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{listUnavailable ? "—" : pendingCount}</span>
-          <span className="stat-label">Pending Verification</span>
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{listUnavailable ? "—" : pendingCount}</span>
+          <span className="telemetry-lbl">Pending Verification</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{listUnavailable ? "—" : verifiedCount}</span>
-          <span className="stat-label">Verified Problems</span>
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{listUnavailable ? "—" : verifiedCount}</span>
+          <span className="telemetry-lbl">Verified Problems</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{listUnavailable ? "—" : rejectedCount}</span>
-          <span className="stat-label">Rejected</span>
-        </div>
-      </div>
-
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span className="stat-value">{listUnavailable ? "—" : inProgressCount}</span>
-          <span className="stat-label">Currently Being Addressed</span>
+        <div className="telemetry-cell">
+          <span className="telemetry-val">
+            {listUnavailable ? "—" : inProgressCount}
+          </span>
+          <span className="telemetry-lbl">Being Addressed ({listUnavailable ? "—" : rejectedCount} Rejected)</span>
         </div>
       </div>
-
-      {/* Quick Track by Problem ID */}
-      <section className="card">
-        <h2>Track Problem Status</h2>
-        <form onSubmit={handleTrackSubmit} className="toolbar-row" style={{ marginBottom: 0 }}>
-          <input
-            type="text"
-            value={trackId}
-            onChange={(e) => setTrackId(e.target.value)}
-            placeholder="Enter a Problem ID to track its lifecycle..."
-            className="search-bar-input"
-            aria-label="Problem ID"
-          />
-          <button type="submit" className="btn-secondary">
-            <Search size={15} aria-hidden="true" /> Track Status
-          </button>
-        </form>
-      </section>
 
       <div className="portal-two-col">
         {/* Recently Submitted Problems */}

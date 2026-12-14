@@ -114,14 +114,33 @@ export function StudentDashboard() {
 
   return (
     <div className="portal-page">
-      <div className="portal-page-header">
+      <div className="studio-hero">
         <div>
+          <span className="editorial-index editorial-index-dark">01 // INNOVATION STUDIO</span>
           <h1 className="portal-title">
             Welcome back, {user?.fullname || user?.username}
           </h1>
           <p className="portal-subtitle">
-            Overview of your adopted problems, active projects, team, and mentorship status.
+            Your active projects, adopted community challenges, team hub, and mentorship status.
           </p>
+          <div className="studio-hero-pills">
+            <span className="studio-pill">
+              <strong>{activeProjects.length}</strong> Active Projects
+            </span>
+            <span className="studio-pill">
+              <strong>{adoptedProblems.length}</strong> Adopted Challenges
+            </span>
+            <span className="studio-pill">
+              Mentor:{" "}
+              <strong>
+                {mentorInfo?.mentor
+                  ? mentorInfo.mentor?.fullname ||
+                    mentorInfo.mentor?.user?.fullname ||
+                    "Assigned"
+                  : mentorInfo?.status || "Unassigned"}
+              </strong>
+            </span>
+          </div>
         </div>
 
         <div className="portal-header-actions">
@@ -136,27 +155,28 @@ export function StudentDashboard() {
         </div>
       </div>
 
-      {/* Overview Stats */}
-      <div className="stats-grid portal-stats">
-        <div className="stat-card">
-          <span className="stat-value">{adoptedProblems.length}</span>
-          <span className="stat-label">My Adopted Problems</span>
+      {/* Studio Telemetry Strip */}
+      <div className="telemetry-strip">
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{adoptedProblems.length}</span>
+          <span className="telemetry-lbl">Adopted Problems</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{activeProjects.length}</span>
-          <span className="stat-label">Active Projects</span>
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{activeProjects.length}</span>
+          <span className="telemetry-lbl">Active Projects</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{pendingMentorshipCount}</span>
-          <span className="stat-label">Pending Mentorship</span>
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{pendingMentorshipCount}</span>
+          <span className="telemetry-lbl">Pending Mentorship</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{savedProblems.length}</span>
-          <span className="stat-label">Saved Problems</span>
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{savedProblems.length}</span>
+          <span className="telemetry-lbl">Saved Problems</span>
         </div>
       </div>
 
-      <div className="portal-two-col">
+      <div className="workspace-bento">
+        <div className="bento-col">
         {/* Recent Projects / Activity */}
         <section className="card">
           <div className="card-header-row">
@@ -202,6 +222,57 @@ export function StudentDashboard() {
           )}
         </section>
 
+        {/* My Adopted Problems */}
+        <section className="card">
+          <div className="card-header-row">
+            <h2>
+              <CheckCircle2 size={18} aria-hidden="true" /> My Adopted Problems
+            </h2>
+            <Link to="/student/problems" className="inline-link">
+              Explore more
+            </Link>
+          </div>
+          {adoptedProblems.length === 0 ? (
+            <EmptyState
+              title="No adopted problems yet"
+              description="Explore verified problems and adopt one to start building a project."
+              action={
+                <Link to="/student/problems" className="btn-secondary-link">
+                  Explore Problems
+                </Link>
+              }
+            />
+          ) : (
+            <ul className="compact-list">
+              {adoptedProblems.slice(0, 5).map((prob) => {
+                const probId = prob._id || prob.id;
+                return (
+                  <li key={probId} className="compact-list-item">
+                    <div>
+                      <Link to={`/student/problems/${probId}`} className="item-title-link">
+                        {prob.title || "Adopted Problem"}
+                      </Link>
+                      {prob.severity ? (
+                        <div className="badge-row" style={{ marginTop: "0.25rem" }}>
+                          <StatusBadge value={prob.severity} />
+                        </div>
+                      ) : null}
+                    </div>
+                    <Link
+                      to={`/student/projects/create?problemId=${probId}`}
+                      className="btn-secondary-link"
+                    >
+                      Create Project
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+        </div>
+
+        <div className="bento-col">
         {/* Team & Mentorship */}
         <section className="card">
           <div className="card-header-row">
@@ -264,55 +335,6 @@ export function StudentDashboard() {
                 </Link>
               </div>
             </div>
-          )}
-        </section>
-
-        {/* My Adopted Problems */}
-        <section className="card">
-          <div className="card-header-row">
-            <h2>
-              <CheckCircle2 size={18} aria-hidden="true" /> My Adopted Problems
-            </h2>
-            <Link to="/student/problems" className="inline-link">
-              Explore more
-            </Link>
-          </div>
-          {adoptedProblems.length === 0 ? (
-            <EmptyState
-              title="No adopted problems yet"
-              description="Explore verified problems and adopt one to start building a project."
-              action={
-                <Link to="/student/problems" className="btn-secondary-link">
-                  Explore Problems
-                </Link>
-              }
-            />
-          ) : (
-            <ul className="compact-list">
-              {adoptedProblems.slice(0, 5).map((prob) => {
-                const probId = prob._id || prob.id;
-                return (
-                  <li key={probId} className="compact-list-item">
-                    <div>
-                      <Link to={`/student/problems/${probId}`} className="item-title-link">
-                        {prob.title || "Adopted Problem"}
-                      </Link>
-                      {prob.severity ? (
-                        <div className="badge-row" style={{ marginTop: "0.25rem" }}>
-                          <StatusBadge value={prob.severity} />
-                        </div>
-                      ) : null}
-                    </div>
-                    <Link
-                      to={`/student/projects/create?problemId=${probId}`}
-                      className="btn-secondary-link"
-                    >
-                      Create Project
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
           )}
         </section>
 
@@ -394,6 +416,7 @@ export function StudentDashboard() {
             </ul>
           )}
         </section>
+        </div>
       </div>
     </div>
   );

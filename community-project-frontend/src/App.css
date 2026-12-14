@@ -10,21 +10,25 @@
   padding: 0 1.5rem;
 }
 
-/* Header & Existing Navbar Integration */
+/* Header & Floating Translucent Pill Navigation */
 .app-header {
   position: sticky;
-  top: 0;
-  z-index: 20;
-  background-color: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-color);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  top: 0.75rem;
+  z-index: 30;
+  max-width: 1160px;
+  width: calc(100% - 2rem);
+  margin: 0.75rem auto 0;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
 }
 
 .header-inner {
-  max-width: 1120px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 0.75rem 1.5rem;
+  padding: 0.55rem 1.25rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -207,12 +211,21 @@
   color: var(--text-primary);
 }
 
-/* Hero Section */
+/* Editorial Midnight Hero Section */
 .hero-section {
-  padding: 4.5rem 0 4rem;
-  background: radial-gradient(circle at 80% 10%, rgba(79, 70, 229, 0.06), transparent 45%),
-    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border-bottom: 1px solid var(--border-color);
+  position: relative;
+  margin-top: -4.25rem;
+  padding: 7.5rem 0 4.75rem;
+  background-color: var(--bg-midnight);
+  background-image:
+    radial-gradient(circle at 82% 18%, rgba(79, 70, 229, 0.28), transparent 46%),
+    radial-gradient(circle at 14% 85%, rgba(124, 58, 237, 0.18), transparent 42%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 40px 40px, 40px 40px;
+  color: var(--text-on-dark);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
 }
 
 .hero-grid {
@@ -226,14 +239,16 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.3rem 0.75rem;
+  padding: 0.35rem 0.85rem;
   border-radius: 9999px;
-  border: 1px solid var(--border-color);
-  background-color: #ffffff;
-  font-size: 0.8125rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.06);
+  font-size: 0.78rem;
   font-weight: 500;
-  color: var(--text-secondary);
-  margin-bottom: 1.25rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  margin-bottom: 1.4rem;
 }
 
 .dot {
@@ -257,17 +272,19 @@
 
 .hero-title {
   margin: 0 0 1.25rem;
-  font-size: clamp(2.1rem, 4vw, 3.15rem);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  color: var(--text-primary);
+  font-size: clamp(2.35rem, 4.6vw, 3.65rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--text-on-dark);
 }
 
 .hero-subtitle {
-  margin: 0 0 2rem;
+  margin: 0 0 2.15rem;
   font-size: 1.075rem;
-  color: var(--text-secondary);
-  max-width: 56ch;
+  line-height: 1.65;
+  color: var(--text-on-dark-muted);
+  max-width: 54ch;
 }
 
 .hero-actions {
@@ -1308,16 +1325,20 @@
 }
 
 .portal-sidebar {
-  width: 256px;
+  width: 252px;
   flex-shrink: 0;
-  background-color: #ffffff;
-  border-right: 1px solid var(--border-color);
+  margin: 1rem 0 1rem 1rem;
+  background-color: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
-  padding: 1.25rem 0.9rem;
+  padding: 1.15rem 0.85rem;
   position: sticky;
-  top: 0;
-  height: 100vh;
+  top: 1rem;
+  height: calc(100vh - 2rem);
   overflow-y: auto;
 }
 
@@ -1487,17 +1508,19 @@
 }
 
 .portal-topbar {
-  height: 60px;
-  background-color: rgba(255, 255, 255, 0.85);
+  height: 58px;
+  margin: 1rem 1.5rem 0;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.84);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-color);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  padding: 0 1.5rem;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  padding: 0 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: sticky;
-  top: 0;
+  top: 1rem;
   z-index: 15;
 }
 
@@ -1776,6 +1799,9 @@
     position: fixed;
     left: 0;
     top: 0;
+    margin: 0;
+    height: 100vh;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
     z-index: 40;
     transform: translateX(-100%);
     transition: transform 0.2s ease;
@@ -1955,5 +1981,382 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   SolveSphere Experimental Editorial & Workspace System
+   ========================================================= */
+
+.editorial-index {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-indigo);
+  margin-bottom: 0.45rem;
+}
+
+.editorial-index-dark {
+  color: #a5b4fc;
+}
+
+/* Hero Constellation */
+.constellation-box {
+  position: relative;
+  padding: 1.75rem;
+  border-radius: var(--radius-lg);
+  background: rgba(17, 26, 46, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.constellation-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.constellation-caption {
+  margin: 0.85rem 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.75rem;
+}
+
+/* Editorial Telemetry Strip */
+.telemetry-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.telemetry-cell {
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border-right: 1px solid var(--border-color);
+  transition: background-color var(--transition-fast);
+}
+
+.telemetry-cell:last-child {
+  border-right: none;
+}
+
+.telemetry-cell:hover {
+  background-color: var(--bg-muted);
+}
+
+.telemetry-val {
+  font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.telemetry-lbl {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Asymmetric Editorial Splits */
+.workflow-split {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+.workflow-manifesto {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.workflow-rail {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border-strong);
+  padding-left: 1.75rem;
+  gap: 1.5rem;
+}
+
+.workflow-step-row {
+  position: relative;
+  padding: 1.25rem 1.4rem;
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.workflow-step-row:hover {
+  border-color: var(--accent-indigo-tonal-border);
+  transform: translateX(4px);
+  box-shadow: var(--shadow-md);
+}
+
+.workflow-step-row::before {
+  content: "";
+  position: absolute;
+  left: -2.12rem;
+  top: 1.65rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--accent-indigo);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px var(--accent-indigo-tonal-border);
+}
+
+.workflow-step-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.45rem;
+}
+
+.workflow-step-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-indigo);
+  background-color: var(--accent-indigo-tonal);
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+}
+
+.workflow-step-row h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.workflow-step-row p {
+  margin: 0;
+  font-size: 0.925rem;
+  color: var(--text-secondary);
+}
+
+/* Asymmetric Stakeholder Bento */
+.stakeholder-bento {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.25rem;
+}
+
+.stakeholder-feature {
+  background: linear-gradient(155deg, var(--bg-midnight) 0%, #172038 100%);
+  color: var(--text-on-dark);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  box-shadow: var(--shadow-md);
+}
+
+.stakeholder-feature h3 {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.stakeholder-feature .audience-lead {
+  color: #c7d2fe;
+}
+
+.stakeholder-feature .audience-detail {
+  color: #cbd5e1;
+}
+
+.stakeholder-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Workspace Hero Banners (Student Studio / Admin Command / Reporter Desk / Faculty Lab) */
+.studio-hero {
+  background: linear-gradient(135deg, var(--bg-midnight) 0%, #16203a 100%);
+  color: var(--text-on-dark);
+  border-radius: var(--radius-lg);
+  padding: 1.85rem 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  box-shadow: var(--shadow-md);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.studio-hero .portal-title {
+  color: var(--text-on-dark);
+  font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+}
+
+.studio-hero .portal-subtitle {
+  color: #94a3b8;
+  max-width: 56ch;
+}
+
+.studio-hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.studio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.8rem;
+  color: #e2e8f0;
+}
+
+/* Asymmetric Workspace Bento */
+.workspace-bento {
+  display: grid;
+  grid-template-columns: 1.35fr 0.95fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.bento-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+/* Faculty Review Queue Matrix */
+.review-matrix {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.85rem;
+}
+
+.review-tile {
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.review-tile:hover {
+  border-color: var(--accent-indigo-tonal-border);
+  transform: translateY(-2px);
+}
+
+.review-tile-count {
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.review-tile-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* Reporter Editorial Action Split */
+.reporter-hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+@media (max-width: 960px) {
+  .telemetry-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .telemetry-cell:nth-child(2) {
+    border-right: none;
+  }
+
+  .telemetry-cell:nth-child(1),
+  .telemetry-cell:nth-child(2) {
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .workflow-split,
+  .stakeholder-bento,
+  .workspace-bento,
+  .reporter-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workflow-manifesto {
+    position: static;
+  }
+
+  .review-matrix {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .app-header {
+    width: calc(100% - 1rem);
+    border-radius: var(--radius-md);
+    top: 0.5rem;
+  }
+
+  .telemetry-strip,
+  .review-matrix {
+    grid-template-columns: 1fr;
+  }
+
+  .telemetry-cell {
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .telemetry-cell:last-child {
+    border-bottom: none;
+  }
+
+  .portal-topbar {
+    margin: 0.75rem 1rem 0;
+    padding: 0 1rem;
+  }
+
+  .studio-hero {
+    padding: 1.35rem;
   }
 }

@@ -167,6 +167,7 @@ export function FacultyDashboard() {
     <div className="portal-page">
       <div className="portal-page-header">
         <div>
+          <span className="editorial-index">01 // ACADEMIC REVIEW LAB</span>
           <h1 className="portal-title">
             Welcome, {user?.fullname || user?.username}
           </h1>
@@ -194,48 +195,52 @@ export function FacultyDashboard() {
         </div>
       ) : null}
 
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span className="stat-value">{assignedStudentsCount}</span>
-          <span className="stat-label">Assigned Students</span>
+      <div className="telemetry-strip">
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{assignedStudentsCount}</span>
+          <span className="telemetry-lbl">Assigned Students</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{activeProjectsCount}</span>
-          <span className="stat-label">Active Mentored Projects</span>
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{activeProjectsCount}</span>
+          <span className="telemetry-lbl">Mentored Projects</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{pendingMentorshipRequests}</span>
-          <span className="stat-label">Pending Mentorship Requests</span>
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{pendingMentorshipRequests}</span>
+          <span className="telemetry-lbl">Mentorship Requests</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">
+        <div className="telemetry-cell">
+          <span className="telemetry-val">
             {pendingProposalsCount + protoQueue.length + pendingTestCount + pendingFinalCount}
           </span>
-          <span className="stat-label">Total Pending Reviews</span>
+          <span className="telemetry-lbl">Total Pending Reviews</span>
         </div>
       </div>
 
-      {/* Review Queue Breakdown */}
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span className="stat-value">{pendingProposalsCount}</span>
-          <span className="stat-label">Pending Proposal Reviews</span>
+      {/* Review Queue Matrix */}
+      <div className="review-matrix">
+        <div className="review-tile">
+          <span className="editorial-index" style={{ marginBottom: 0 }}>STAGE 01</span>
+          <span className="review-tile-count">{pendingProposalsCount}</span>
+          <span className="review-tile-label">Pending Proposal Reviews</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{protoQueue.length}</span>
-          <span className="stat-label">Pending Prototype Reviews</span>
+        <div className="review-tile">
+          <span className="editorial-index" style={{ marginBottom: 0 }}>STAGE 02</span>
+          <span className="review-tile-count">{protoQueue.length}</span>
+          <span className="review-tile-label">Pending Prototype Reviews</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{pendingTestCount}</span>
-          <span className="stat-label">Pending Testing Reviews</span>
+        <div className="review-tile">
+          <span className="editorial-index" style={{ marginBottom: 0 }}>STAGE 03</span>
+          <span className="review-tile-count">{pendingTestCount}</span>
+          <span className="review-tile-label">Pending Testing Reviews</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{pendingFinalCount}</span>
-          <span className="stat-label">Pending Final Report Reviews</span>
+        <div className="review-tile">
+          <span className="editorial-index" style={{ marginBottom: 0 }}>STAGE 04</span>
+          <span className="review-tile-count">{pendingFinalCount}</span>
+          <span className="review-tile-label">Pending Final Report Reviews</span>
         </div>
       </div>
 
-      <div className="portal-two-col">
+      <div className="workspace-bento">
         {/* Mentored Projects / Recent Activity */}
         <section className="card">
           <div className="card-header-row">

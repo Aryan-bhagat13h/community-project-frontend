@@ -277,7 +277,7 @@ export function HomePage() {
           <div className="hero-copy">
             <span className="hero-pill">
               <span className={`dot dot-${healthStatus}`} aria-hidden="true" />
-              Civic Innovation Platform
+              SolveSphere Research &amp; Civic Innovation Lab
             </span>
             <h1 className="hero-title">
               Real Problems. Brilliant Minds. Meaningful Solutions.
@@ -297,50 +297,77 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="hero-composition" aria-hidden="true">
-            <div className="comp-grid-bg" />
-            <div className="comp-card comp-card-primary">
-              <div className="comp-card-header">
-                <span className="comp-dot comp-dot-indigo" />
-                <span className="comp-label">Challenge Intake</span>
-                <span className="comp-tag">Verified</span>
-              </div>
-              <p className="comp-title">Community Challenge → Student Team</p>
-              <div className="comp-bars">
-                <span className="comp-bar comp-bar-wide" />
-                <span className="comp-bar comp-bar-mid" />
-              </div>
-            </div>
+          <div className="constellation-box" aria-hidden="true">
+            <svg
+              viewBox="0 0 420 300"
+              className="constellation-svg"
+              role="img"
+              aria-label="SolveSphere connected innovation graph"
+            >
+              <defs>
+                <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#6366f1" stopOpacity="0.45" />
+                  <stop offset="100%" stopColor="#4f46e5" stopOpacity="0" />
+                </radialGradient>
+              </defs>
 
-            <div className="comp-connector" />
+              <circle cx="210" cy="150" r="95" fill="url(#hubGlow)" />
+              <circle cx="210" cy="150" r="112" fill="none" stroke="rgba(255,255,255,0.07)" strokeDasharray="4 4" />
+              <circle cx="210" cy="150" r="68" fill="none" stroke="rgba(165,180,252,0.14)" />
 
-            <div className="comp-card comp-card-secondary">
-              <div className="comp-card-header">
-                <span className="comp-dot comp-dot-violet" />
-                <span className="comp-label">Mentored Execution</span>
-                <span className="comp-tag comp-tag-violet">Prototype</span>
-              </div>
-              <div className="comp-nodes">
-                <span className="comp-node">Proposal</span>
-                <span className="comp-node">Prototype</span>
-                <span className="comp-node comp-node-active">Testing</span>
-                <span className="comp-node">Impact</span>
-              </div>
+              {/* Connection hairlines */}
+              <line x1="210" y1="150" x2="78" y2="62" stroke="rgba(165,180,252,0.35)" strokeWidth="1.2" />
+              <line x1="210" y1="150" x2="342" y2="62" stroke="rgba(165,180,252,0.35)" strokeWidth="1.2" />
+              <line x1="210" y1="150" x2="78" y2="238" stroke="rgba(165,180,252,0.35)" strokeWidth="1.2" />
+              <line x1="210" y1="150" x2="342" y2="238" stroke="rgba(165,180,252,0.35)" strokeWidth="1.2" />
+
+              {/* Central SolveSphere Hub */}
+              <circle cx="210" cy="150" r="36" fill="#4f46e5" stroke="#a5b4fc" strokeWidth="1.5" />
+              <text x="210" y="147" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="700">
+                SOLVE
+              </text>
+              <text x="210" y="160" textAnchor="middle" fill="#e0e7ff" fontSize="10" fontWeight="600">
+                SPHERE
+              </text>
+
+              {/* Node 01: Civic Problem */}
+              <rect x="18" y="34" width="120" height="44" rx="10" fill="#111a2e" stroke="rgba(255,255,255,0.16)" />
+              <text x="30" y="52" fill="#a5b4fc" fontSize="9" fontWeight="600">01 / INTAKE</text>
+              <text x="30" y="67" fill="#f8fafc" fontSize="11" fontWeight="600">Civic Problem</text>
+
+              {/* Node 02: Research & Proposal */}
+              <rect x="282" y="34" width="120" height="44" rx="10" fill="#111a2e" stroke="rgba(255,255,255,0.16)" />
+              <text x="294" y="52" fill="#a5b4fc" fontSize="9" fontWeight="600">02 / MENTOR</text>
+              <text x="294" y="67" fill="#f8fafc" fontSize="11" fontWeight="600">Proposal</text>
+
+              {/* Node 03: Prototype */}
+              <rect x="18" y="220" width="120" height="44" rx="10" fill="#111a2e" stroke="rgba(255,255,255,0.16)" />
+              <text x="30" y="238" fill="#c4b5fd" fontSize="9" fontWeight="600">03 / BUILD</text>
+              <text x="30" y="253" fill="#f8fafc" fontSize="11" fontWeight="600">Prototype</text>
+
+              {/* Node 04: Validation & Impact */}
+              <rect x="282" y="220" width="120" height="44" rx="10" fill="#111a2e" stroke="rgba(129,140,248,0.45)" />
+              <text x="294" y="238" fill="#86efac" fontSize="9" fontWeight="600">04 / VERIFIED</text>
+              <text x="294" y="253" fill="#f8fafc" fontSize="11" fontWeight="600">Field Impact</text>
+            </svg>
+            <div className="constellation-caption">
+              <span>8-Stage Verified Lifecycle</span>
+              <span>Community → Studio → Field</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Platform Statistics */}
+      {/* Platform Telemetry Strip */}
       <section className="section-block section-muted">
         <div className="container">
-          <div className="stats-grid">
+          <div className="telemetry-strip">
             {statItems.map((item) => (
-              <div key={item.label} className="stat-card">
-                <span className="stat-value">
+              <div key={item.label} className="telemetry-cell">
+                <span className="telemetry-val">
                   {statsLoading ? "..." : item.value !== null ? item.value : "—"}
                 </span>
-                <span className="stat-label">{item.label}</span>
+                <span className="telemetry-lbl">{item.label}</span>
               </div>
             ))}
           </div>
@@ -353,26 +380,27 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* How SolveSphere Works */}
+      {/* How SolveSphere Works — Asymmetric Editorial Split */}
       <section className="section-block">
-        <div className="container">
-          <SectionHeading
-            eyebrow="Workflow"
-            title="How SolveSphere Works"
-            description="A structured path from real-world civic challenge to validated community impact."
-          />
-          <div className="four-col-grid">
+        <div className="container workflow-split">
+          <div className="workflow-manifesto">
+            <span className="editorial-index">01 // THE PIPELINE</span>
+            <SectionHeading
+              eyebrow="Methodology"
+              title="From Civic Friction to Validated Impact"
+              description="Every challenge on SolveSphere moves through a structured, mentor-guided research and engineering pipeline."
+            />
+          </div>
+          <div className="workflow-rail">
             {HOW_IT_WORKS.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.step} className="feature-card">
-                  <div className="feature-card-top">
-                    <span className="feature-icon-wrap">
-                      <Icon size={20} aria-hidden="true" />
-                    </span>
-                    <span className="feature-step">{item.step}</span>
+                <div key={item.step} className="workflow-step-row">
+                  <div className="workflow-step-head">
+                    <span className="workflow-step-num">{item.step}</span>
+                    <Icon size={17} aria-hidden="true" style={{ color: "var(--accent-indigo)" }} />
+                    <h3>{item.title}</h3>
                   </div>
-                  <h3>{item.title}</h3>
                   <p>{item.description}</p>
                 </div>
               );
@@ -487,28 +515,52 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Who Is SolveSphere For? */}
+      {/* Who Is SolveSphere For? — Asymmetric Bento */}
       <section className="section-block section-muted">
         <div className="container">
+          <span className="editorial-index">04 // ECOSYSTEM</span>
           <SectionHeading
-            eyebrow="Community"
-            title="Who Is SolveSphere For?"
-            description="Built for every participant in the civic innovation lifecycle."
+            eyebrow="Stakeholders"
+            title="Built for Every Innovator in the Loop"
+            description="Distinct workspaces for student builders, faculty mentors, and community reporters."
           />
-          <div className="three-col-grid">
-            {AUDIENCE_CARDS.map((card) => {
-              const Icon = card.icon;
+          <div className="stakeholder-bento">
+            {(() => {
+              const primary = AUDIENCE_CARDS[0];
+              const PrimaryIcon = primary.icon;
               return (
-                <div key={card.title} className="audience-card">
-                  <span className="feature-icon-wrap">
-                    <Icon size={20} aria-hidden="true" />
-                  </span>
-                  <h3>{card.title}</h3>
-                  <p className="audience-lead">{card.description}</p>
-                  <p className="audience-detail">{card.detail}</p>
+                <div className="stakeholder-feature">
+                  <div>
+                    <span className="feature-icon-wrap">
+                      <PrimaryIcon size={20} aria-hidden="true" />
+                    </span>
+                    <h3>{primary.title}</h3>
+                    <p className="audience-lead">{primary.description}</p>
+                    <p className="audience-detail">{primary.detail}</p>
+                  </div>
+                  <div>
+                    <Link to="/problems" className="btn-primary-link">
+                      Explore Open Challenges <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
               );
-            })}
+            })()}
+            <div className="stakeholder-stack">
+              {AUDIENCE_CARDS.slice(1).map((card) => {
+                const Icon = card.icon;
+                return (
+                  <div key={card.title} className="audience-card">
+                    <span className="feature-icon-wrap">
+                      <Icon size={20} aria-hidden="true" />
+                    </span>
+                    <h3>{card.title}</h3>
+                    <p className="audience-lead">{card.description}</p>
+                    <p className="audience-detail">{card.detail}</p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>

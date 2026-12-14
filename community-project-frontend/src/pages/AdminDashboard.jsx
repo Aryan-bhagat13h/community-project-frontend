@@ -118,14 +118,29 @@ export function AdminDashboard() {
 
   return (
     <div className="portal-page">
-      <div className="portal-page-header">
+      <div className="studio-hero">
         <div>
+          <span className="editorial-index editorial-index-dark">01 // ECOSYSTEM COMMAND</span>
           <h1 className="portal-title">
             Admin Overview ({user?.role === "super_admin" ? "Super Admin" : "Admin"})
           </h1>
           <p className="portal-subtitle">
             Platform-wide users, problem verification queue, active projects, and audit activity.
           </p>
+          <div className="studio-hero-pills">
+            <span className="studio-pill">
+              <strong>{pick("totalUsers", "usersCount", ["users", "total"])}</strong> Users
+            </span>
+            <span className="studio-pill">
+              <strong>{pick("totalProblems", "problemsSubmitted", ["problems", "total"])}</strong> Problems
+            </span>
+            <span className="studio-pill">
+              <strong>{pick("activeProjects", "totalProjects", ["projects", "active"], ["projects", "total"])}</strong> Active Projects
+            </span>
+            <span className="studio-pill">
+              <strong>{pendingFaculty + pendingReporters}</strong> Pending Verifications
+            </span>
+          </div>
         </div>
         <div className="portal-header-actions">
           <Link to="/admin/problems" className="btn-secondary-link">
@@ -142,61 +157,46 @@ export function AdminDashboard() {
       {/* User & Role Stats */}
       {error ? <div className="alert alert-error">{error}</div> : null}
 
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span className="stat-value">{pick("totalUsers", "usersCount", ["users", "total"])}</span>
-          <span className="stat-label">Registered Users</span>
+      <div className="telemetry-strip">
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{pick("totalStudents", "studentsCount", ["users", "students"], ["users", "byRole", "student"])}</span>
+          <span className="telemetry-lbl">Students</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{pick("totalStudents", "studentsCount", ["users", "students"], ["users", "byRole", "student"])}</span>
-          <span className="stat-label">Students</span>
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{pick("totalFaculty", "facultyCount", ["users", "faculty"], ["users", "byRole", "faculty"])}</span>
+          <span className="telemetry-lbl">Faculty Members</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{pick("totalFaculty", "facultyCount", ["users", "faculty"], ["users", "byRole", "faculty"])}</span>
-          <span className="stat-label">Faculty Members</span>
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{pick("totalReporters", "reportersCount", ["users", "reporters"], ["users", "byRole", "reporter"])}</span>
+          <span className="telemetry-lbl">Reporters</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{pick("totalReporters", "reportersCount", ["users", "reporters"], ["users", "byRole", "reporter"])}</span>
-          <span className="stat-label">Reporters</span>
-        </div>
-      </div>
-
-      {/* Problem & Project Stats */}
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span className="stat-value">{pick("totalProblems", "problemsSubmitted", ["problems", "total"])}</span>
-          <span className="stat-label">Total Problems</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-value">{pick("pendingProblems", "pendingVerification", ["problems", "pending"])}</span>
-          <span className="stat-label">Pending Verification</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-value">{pick("verifiedProblems", ["problems", "verified"])}</span>
-          <span className="stat-label">Verified Problems</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-value">{pick("rejectedProblems", ["problems", "rejected"])}</span>
-          <span className="stat-label">Rejected Problems</span>
+        <div className="telemetry-cell">
+          <span className="telemetry-val">{pick("completedProjects", ["projects", "completed"])}</span>
+          <span className="telemetry-lbl">Completed Projects</span>
         </div>
       </div>
 
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span className="stat-value">{pick("activeProjects", "totalProjects", ["projects", "active"], ["projects", "total"])}</span>
-          <span className="stat-label">Active Projects</span>
+      {/* Problem Verification Matrix */}
+      <div className="review-matrix">
+        <div className="review-tile">
+          <span className="editorial-index" style={{ marginBottom: 0 }}>PENDING</span>
+          <span className="review-tile-count">{pick("pendingProblems", "pendingVerification", ["problems", "pending"])}</span>
+          <span className="review-tile-label">Pending Problem Verification</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{pick("completedProjects", ["projects", "completed"])}</span>
-          <span className="stat-label">Completed Projects</span>
+        <div className="review-tile">
+          <span className="editorial-index" style={{ marginBottom: 0 }}>VERIFIED</span>
+          <span className="review-tile-count">{pick("verifiedProblems", ["problems", "verified"])}</span>
+          <span className="review-tile-label">Verified Problems</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{pendingFaculty}</span>
-          <span className="stat-label">Pending Faculty Verifications</span>
+        <div className="review-tile">
+          <span className="editorial-index" style={{ marginBottom: 0 }}>REJECTED</span>
+          <span className="review-tile-count">{pick("rejectedProblems", ["problems", "rejected"])}</span>
+          <span className="review-tile-label">Rejected Problems</span>
         </div>
-        <div className="stat-card">
-          <span className="stat-value">{pendingReporters}</span>
-          <span className="stat-label">Pending Reporter Verifications</span>
+        <div className="review-tile">
+          <span className="editorial-index" style={{ marginBottom: 0 }}>ACCOUNTS</span>
+          <span className="review-tile-count">{pendingFaculty} / {pendingReporters}</span>
+          <span className="review-tile-label">Faculty / Reporter Queue</span>
         </div>
       </div>
 
@@ -223,7 +223,7 @@ export function AdminDashboard() {
         </div>
       </section>
 
-      <div className="portal-two-col">
+      <div className="workspace-bento">
         {/* Recent Problems */}
         <section className="card">
           <div className="card-header-row">
