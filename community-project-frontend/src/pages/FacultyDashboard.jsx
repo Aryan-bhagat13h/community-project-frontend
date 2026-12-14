@@ -74,7 +74,8 @@ export function FacultyDashboard() {
 
       const errors = [];
       const collectErr = (label, res) => {
-        if (res.status === "rejected" && res.reason?.response?.status !== 404) {
+        const status = res.reason?.response?.status;
+        if (res.status === "rejected" && status !== 403 && status !== 404) {
           errors.push(`${label}: ${getApiErrorMessage(res.reason, "Request failed")}`);
         }
       };
@@ -242,7 +243,7 @@ export function FacultyDashboard() {
 
       <div className="workspace-bento">
         {/* Mentored Projects / Recent Activity */}
-        <section className="card">
+        <section className="card card-accent-teal">
           <div className="card-header-row">
             <h2>
               <FolderKanban size={18} aria-hidden="true" /> Mentored Projects
@@ -330,7 +331,7 @@ export function FacultyDashboard() {
       </div>
 
       {mentoredTeam ? (
-        <section className="card">
+        <section className="card card-glass-dark">
           <div className="card-header-row">
             <h2>
               <Users size={18} aria-hidden="true" /> Current Mentored Team:{" "}

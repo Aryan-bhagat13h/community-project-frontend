@@ -201,7 +201,7 @@ export function AdminDashboard() {
       </div>
 
       {/* Pending Admin Actions */}
-      <section className="card">
+      <section className="card card-glass-dark">
         <div className="card-header-row">
           <h2>
             <ShieldAlert size={18} aria-hidden="true" /> Pending Admin Actions
@@ -225,7 +225,7 @@ export function AdminDashboard() {
 
       <div className="workspace-bento">
         {/* Recent Problems */}
-        <section className="card">
+        <section className="card card-accent-cyan">
           <div className="card-header-row">
             <h2>
               <FolderKanban size={18} aria-hidden="true" /> Recently Submitted Problems
@@ -284,7 +284,7 @@ export function AdminDashboard() {
         </section>
 
         {/* Recent Platform Activity */}
-        <section className="card">
+        <section className="card card-accent-violet">
           <div className="card-header-row">
             <h2>
               <Activity size={18} aria-hidden="true" /> Recent Platform Activity

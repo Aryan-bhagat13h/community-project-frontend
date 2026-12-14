@@ -45,7 +45,7 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="portal-shell">
+    <div className="portal-shell portal-admin">
       {sidebarOpen ? (
         <div
           className="portal-backdrop"

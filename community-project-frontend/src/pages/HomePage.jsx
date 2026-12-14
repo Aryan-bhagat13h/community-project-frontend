@@ -267,7 +267,7 @@ export function HomePage() {
     },
   ];
 
-  const submitProblemTarget = isAuthenticated ? "/problems" : "/login";
+  const submitProblemTarget = isAuthenticated ? "/reporter/problems/create" : "/login";
 
   return (
     <div className="landing-page">

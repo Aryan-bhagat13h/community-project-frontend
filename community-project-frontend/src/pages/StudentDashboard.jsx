@@ -223,7 +223,7 @@ export function StudentDashboard() {
         </section>
 
         {/* My Adopted Problems */}
-        <section className="card">
+        <section className="card card-accent-cyan">
           <div className="card-header-row">
             <h2>
               <CheckCircle2 size={18} aria-hidden="true" /> My Adopted Problems
@@ -274,7 +274,7 @@ export function StudentDashboard() {
 
         <div className="bento-col">
         {/* Team & Mentorship */}
-        <section className="card">
+        <section className="card card-accent-violet">
           <div className="card-header-row">
             <h2>
               <Users size={18} aria-hidden="true" /> Teams &amp; Mentorship
@@ -380,7 +380,7 @@ export function StudentDashboard() {
         </section>
 
         {/* Recent Notifications */}
-        <section className="card">
+        <section className="card card-glass-dark">
           <div className="card-header-row">
             <h2>
               <Bell size={18} aria-hidden="true" /> Recent Notifications

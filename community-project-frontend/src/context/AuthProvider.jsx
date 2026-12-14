@@ -136,10 +136,8 @@ export function AuthProvider({ children }) {
           setUser(profileUser);
           writeStoredUser(profileUser);
         }
-      } catch (profileErr) {
-        if (profileErr?.response?.status !== 404) {
-          setProfile(null);
-        }
+      } catch {
+        setProfile(null);
       }
 
       return loggedInUser;

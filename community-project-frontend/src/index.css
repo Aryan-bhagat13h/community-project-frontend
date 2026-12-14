@@ -17,6 +17,17 @@
   --accent-indigo-tonal: #eef2ff;
   --accent-indigo-tonal-border: #c7d2fe;
   --accent-violet: #7c3aed;
+  --accent-cyan: #06b6d4;
+  --accent-teal: #0d9488;
+  --accent-coral: #f43f5e;
+  --accent-amber: #f59e0b;
+  --accent-lime: #84cc16;
+  --accent-lavender: #ede9fe;
+
+  --portal-accent: #6366f1;
+  --portal-accent-2: #06b6d4;
+  --portal-glass-dark: rgba(11, 17, 32, 0.88);
+  --portal-glass-border: rgba(255, 255, 255, 0.13);
 
   --border-color: rgba(15, 23, 42, 0.09);
   --border-strong: rgba(15, 23, 42, 0.16);
@@ -40,6 +51,12 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
 }
 
 html {

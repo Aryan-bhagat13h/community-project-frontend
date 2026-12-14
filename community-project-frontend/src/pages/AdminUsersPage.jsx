@@ -47,7 +47,7 @@ export function AdminUsersPage() {
   const [tab, setTab] = useState("users");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ role: "", isActive: "" });
-  const [verificationFilter, setVerificationFilter] = useState("pending");
+  const [verificationFilter, setVerificationFilter] = useState("");
   const [page, setPage] = useState(1);
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(null);
@@ -77,10 +77,39 @@ export function AdminUsersPage() {
           });
         }
         if (tab === "faculty") {
-          return listFacultyVerifications({
-            page,
-            limit: 12,
-            ...(verificationFilter ? { verificationStatus: verificationFilter } : {}),
+          return Promise.all([
+            listFacultyVerifications({
+              page,
+              limit: 12,
+              ...(verificationFilter ? { verificationStatus: verificationFilter } : {}),
+            }),
+            !verificationFilter
+              ? listAdminUsers({ role: "faculty", limit: 50 }).catch(() => null)
+              : Promise.resolve(null),
+          ]).then(([verRes, usersRes]) => {
+            if (!usersRes?.data?.users) return verRes;
+            const existingProfiles = verRes?.data?.profiles || [];
+            const linkedUserIds = new Set(
+              existingProfiles
+                .map((p) => p.user?._id || p.user?.id || p.user)
+                .filter(Boolean)
+                .map(String)
+            );
+            const missingFaculty = usersRes.data.users
+              .filter((u) => !linkedUserIds.has(String(u._id || u.id)))
+              .map((u) => ({
+                _id: `user-${u._id || u.id}`,
+                user: u,
+                isProfileIncomplete: true,
+                verificationStatus: "incomplete",
+              }));
+            return {
+              ...verRes,
+              data: {
+                ...verRes.data,
+                profiles: [...existingProfiles, ...missingFaculty],
+              },
+            };
           });
         }
         return listReporterVerifications({
@@ -403,22 +432,28 @@ export function AdminUsersPage() {
                 : items.map((p) => {
                     const pid = p._id || p.id;
                     const u = p.user || {};
-                    const status =
-                      p.verificationStatus || (p.isVerified ? "verified" : "pending");
+                    const status = p.isProfileIncomplete
+                      ? "draft"
+                      : p.verificationStatus || (p.isVerified ? "verified" : "pending");
                     return (
                       <li key={pid} className="compact-list-item">
                         <div>
-                          <StatusBadge value={status} />
+                          <StatusBadge
+                            value={status}
+                            labelPrefix={p.isProfileIncomplete ? "Profile" : undefined}
+                          />
                           <p className="item-title">
                             {u.fullname || u.username || p.institution || p.organizationName || pid}
                           </p>
                           <p className="item-sub">
-                            {tab === "faculty"
-                              ? [p.institution, p.department, p.designation].filter(Boolean).join(" • ")
-                              : [p.reporterType, p.organizationName].filter(Boolean).join(" • ")}
+                            {p.isProfileIncomplete
+                              ? `${u.email || ""} • Faculty profile not created yet`
+                              : tab === "faculty"
+                                ? [p.institution, p.department, p.designation].filter(Boolean).join(" • ")
+                                : [p.reporterType, p.organizationName].filter(Boolean).join(" • ")}
                           </p>
                         </div>
-                        {status === "pending" ? (
+                        {!p.isProfileIncomplete && status === "pending" ? (
                           <div className="actions-row" style={{ marginTop: 0 }}>
                             <button
                               type="button"

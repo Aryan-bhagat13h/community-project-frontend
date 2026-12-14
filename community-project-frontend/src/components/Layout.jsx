@@ -1,15 +1,7 @@
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { NavBar } from "../navbar";
 import { getDashboardPathForRole, useAuth } from "../context/authContext";
 import { Footer } from "./Footer";
-
-const NAVBAR_ROUTE_MAP = {
-  solvesphere: "/",
-  home: "/",
-  "explore problems": "/problems",
-  projects: "/projects",
-  about: "/about",
-};
 
 export function Layout() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -20,25 +12,17 @@ export function Layout() {
     navigate("/login");
   };
 
-  const handleNavbarClick = (event) => {
-    const label = event.target?.textContent?.trim().toLowerCase();
-    const targetRoute = NAVBAR_ROUTE_MAP[label];
-    if (targetRoute) {
-      navigate(targetRoute);
-    }
-  };
-
   return (
     <div className="app-shell">
       <header className="app-header">
         <div className="header-inner">
-          <div className="user-navbar-wrapper" onClick={handleNavbarClick}>
+          <div className="user-navbar-wrapper">
             <NavBar />
           </div>
           <nav className="auth-nav" aria-label="Account navigation">
             {isAuthenticated ? (
               <>
-                <Link to={getDashboardPathForRole(user?.role)} className="nav-link">
+                <Link to={getDashboardPathForRole(user?.role)} className="public-nav-pill">
                   Dashboard
                 </Link>
                 <span className="auth-user-badge">
@@ -50,9 +34,14 @@ export function Layout() {
               </>
             ) : (
               <>
-                <Link to="/login" className="nav-link">
+                <NavLink
+                  to="/login"
+                  className={({ isActive }) =>
+                    `public-nav-pill ${isActive ? "is-active" : ""}`
+                  }
+                >
                   Login
-                </Link>
+                </NavLink>
                 <Link to="/register" className="btn-primary-link">
                   Register
                 </Link>

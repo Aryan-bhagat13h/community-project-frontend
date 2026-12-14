@@ -122,7 +122,7 @@ export function StudentLayout() {
   };
 
   return (
-    <div className="portal-shell">
+    <div className="portal-shell portal-student">
       {/* Mobile Overlay */}
       {sidebarOpen ? (
         <div

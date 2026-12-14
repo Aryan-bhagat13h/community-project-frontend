@@ -103,7 +103,7 @@ export function ReporterDashboard() {
         </div>
 
         {/* Quick Track by Problem ID */}
-        <section className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+        <section className="card card-accent-amber" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div>
             <span className="editorial-index">DIRECT LOOKUP</span>
             <h2 style={{ marginTop: 0 }}>Track Problem Status</h2>

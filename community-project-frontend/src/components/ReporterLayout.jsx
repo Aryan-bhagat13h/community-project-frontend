@@ -34,7 +34,7 @@ export function ReporterLayout() {
   };
 
   return (
-    <div className="portal-shell">
+    <div className="portal-shell portal-reporter">
       {sidebarOpen ? (
         <div
           className="portal-backdrop"
