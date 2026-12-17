@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Send } from "lucide-react";
+import { Link } from "react-router-dom";
 import { getApiErrorMessage } from "../api/axios";
 import {
   findMentorsForTeam,
-  getMentorProfile,
   requestMentor,
 } from "../api/mentors.api";
 import { listMyTeams } from "../api/teams.api";
+import { ProfileCard } from "../components/ProfileCard";
 import { SearchBar } from "../components/SearchBar";
-import { StatusBadge } from "../components/StatusBadge";
 import { EmptyState, ErrorState, LoadingState } from "../components/StateFeedback";
 
 export function FindFacultyPage() {
@@ -16,7 +16,7 @@ export function FindFacultyPage() {
   const [selectedTeamId, setSelectedTeamId] = useState("");
   const [mentors, setMentors] = useState([]);
   const [search, setSearch] = useState("");
-  const [selectedMentor, setSelectedMentor] = useState(null);
+  const [availableOnly, setAvailableOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState({ type: "", message: "" });
@@ -52,12 +52,12 @@ export function FindFacultyPage() {
       if (active) {
         setLoading(true);
         setError("");
-        setSelectedMentor(null);
       }
       const trimmed = search.trim();
       findMentorsForTeam(selectedTeamId, {
         limit: 30,
         ...(trimmed ? { search: trimmed } : {}),
+        ...(availableOnly ? { availableOnly: "true" } : {}),
       })
         .then((res) => {
           if (!active) return;
@@ -79,7 +79,7 @@ export function FindFacultyPage() {
       active = false;
       clearTimeout(timer);
     };
-  }, [selectedTeamId, search, reloadTick]);
+  }, [selectedTeamId, search, availableOnly, reloadTick]);
 
   const reload = useCallback(() => setReloadTick((t) => t + 1), []);
 
@@ -105,15 +105,6 @@ export function FindFacultyPage() {
       return fields.includes(q);
     });
   }, [mentors, search]);
-
-  const handleViewDetails = async (facultyId) => {
-    try {
-      const res = await getMentorProfile(facultyId);
-      setSelectedMentor(res?.data || null);
-    } catch (err) {
-      setFeedback({ type: "error", message: getApiErrorMessage(err, "Could not load faculty profile.") });
-    }
-  };
 
   const handleRequestMentor = async (facultyId) => {
     setFeedback({ type: "", message: "" });
@@ -171,6 +162,15 @@ export function FindFacultyPage() {
           onChange={setSearch}
           placeholder="Filter by name, department, or expertise..."
         />
+        <select
+          value={availableOnly ? "available" : "all"}
+          onChange={(e) => setAvailableOnly(e.target.value === "available")}
+          className="filter-select"
+          aria-label="Filter by mentorship availability"
+        >
+          <option value="all">All Faculty</option>
+          <option value="available">Available Capacity Only</option>
+        </select>
       </div>
 
       {teams.length === 0 ? (
@@ -188,7 +188,7 @@ export function FindFacultyPage() {
           description="No faculty mentors matched your team or search criteria."
         />
       ) : (
-        <div className="three-col-grid">
+        <div className="stack-sm">
           {filteredMentors.map((item) => {
             const mentor = item.faculty || item;
             const u = mentor.user || mentor.userId || mentor;
@@ -199,77 +199,68 @@ export function FindFacultyPage() {
               u?._id ||
               u?.id;
             const expertise = Array.isArray(mentor.expertise) ? mentor.expertise : [];
+            const activeCount = mentor.activeTeamCount ?? 0;
+            const maxTeams = mentor.maxTeams ?? 5;
+            const hasCapacity =
+              mentor.isAvailableForMentoring !== undefined
+                ? mentor.isAvailableForMentoring
+                : activeCount < maxTeams;
+            const capacityLabel = hasCapacity
+              ? `${activeCount}/${maxTeams} teams • Available`
+              : `${activeCount}/${maxTeams} • At Capacity`;
+            const badges = [
+              {
+                label: capacityLabel,
+                tone: hasCapacity ? (activeCount === 0 ? "success" : "accent") : "warning",
+              },
+            ];
             return (
-              <article key={fid} className="entity-card">
-                <div className="badge-row">
-                  {mentor.isAvailableForMentoring !== undefined ? (
-                    <StatusBadge
-                      value={mentor.isAvailableForMentoring ? "verified" : "on_hold"}
-                    />
-                  ) : null}
-                </div>
-                <h3 className="entity-card-title">{u.fullname || u.username || "Faculty"}</h3>
-                <p className="entity-card-desc">
-                  {[mentor.designation, mentor.department, mentor.institution]
+              <ProfileCard
+                key={fid}
+                variant="mentor"
+                name={u.fullname || u.username || "Faculty"}
+                subtitle={
+                  [mentor.designation, mentor.department, mentor.institution]
                     .filter(Boolean)
-                    .join(" • ") || "Faculty Mentor"}
-                </p>
-                {expertise.length > 0 ? (
-                  <div className="tech-list">
-                    {expertise.slice(0, 4).map((e) => (
-                      <span key={e} className="tech-chip">
-                        {e}
-                      </span>
-                    ))}
+                    .join(" • ") || "Faculty Mentor"
+                }
+                bio={mentor.bio}
+                photo={mentor.profilePhoto}
+                to={fid ? `/student/faculty/${fid}` : undefined}
+                linkState={{
+                  from: "/student/faculty",
+                  fromLabel: "Back to Find Faculty",
+                  teamId: selectedTeamId,
+                }}
+                badges={badges}
+                chips={expertise}
+                actions={
+                  <div className="actions-row" style={{ marginTop: 0 }}>
+                    <Link
+                      to={`/student/faculty/${fid}`}
+                      state={{
+                        from: "/student/faculty",
+                        fromLabel: "Back to Find Faculty",
+                        teamId: selectedTeamId,
+                      }}
+                      className="btn-secondary-link"
+                    >
+                      Profile
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleRequestMentor(fid)}
+                      className="btn-primary"
+                    >
+                      <Send size={14} aria-hidden="true" /> Request
+                    </button>
                   </div>
-                ) : null}
-                <div className="actions-row">
-                  <button
-                    type="button"
-                    onClick={() => handleViewDetails(fid)}
-                    className="btn-secondary"
-                  >
-                    Profile
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleRequestMentor(fid)}
-                    className="btn-primary"
-                  >
-                    <Send size={14} aria-hidden="true" /> Request
-                  </button>
-                </div>
-              </article>
+                }
+              />
             );
           })}
         </div>
       )}
-
-      {selectedMentor ? (
-        <div className="card">
-          <div className="card-header-row">
-            <h3>
-              {selectedMentor.user?.fullname || selectedMentor.fullname || "Mentor Profile"}
-            </h3>
-            <button
-              type="button"
-              onClick={() => setSelectedMentor(null)}
-              className="btn-ghost"
-            >
-              Close
-            </button>
-          </div>
-          <p>
-            <strong>Institution:</strong> {selectedMentor.institution || "—"}
-          </p>
-          <p>
-            <strong>Department:</strong> {selectedMentor.department || "—"}
-          </p>
-          <p>
-            <strong>Designation:</strong> {selectedMentor.designation || "—"}
-          </p>
-        </div>
-      ) : null}
     </div>
   );
 }

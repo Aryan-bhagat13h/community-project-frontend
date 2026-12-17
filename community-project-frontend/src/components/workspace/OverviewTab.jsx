@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { getApiErrorMessage } from "../../api/axios";
+import { getTeamMentor } from "../../api/mentors.api";
 import { deleteStudentProject, updateStudentProject } from "../../api/projects.api";
+import { ProfileCard } from "../ProfileCard";
 import { StatusBadge } from "../StatusBadge";
 
 export function OverviewTab({ project, onRefresh }) {
@@ -23,7 +25,37 @@ export function OverviewTab({ project, onRefresh }) {
 
   const problem = typeof project.problemId === "object" ? project.problemId : project.problem;
   const team = typeof project.teamId === "object" ? project.teamId : project.team;
-  const members = Array.isArray(team?.members) ? team.members : [];
+  const teamId =
+    team?._id || team?.id || (typeof project.teamId === "string" ? project.teamId : "");
+  const members = Array.isArray(team?.teamMembers)
+    ? team.teamMembers
+    : Array.isArray(team?.members)
+      ? team.members
+      : [];
+  const leaderId = String(
+    (typeof team?.leader === "object" ? team.leader?._id || team.leader?.id : team?.leader) || ""
+  );
+
+  const [mentorInfo, setMentorInfo] = useState({ status: "none", mentor: null });
+
+  useEffect(() => {
+    if (!teamId) return;
+    let active = true;
+    getTeamMentor(teamId)
+      .then((res) => {
+        if (!active) return;
+        setMentorInfo({
+          status: res?.data?.status || "none",
+          mentor: res?.data?.mentor || null,
+        });
+      })
+      .catch(() => {
+        if (active) setMentorInfo({ status: "none", mentor: null });
+      });
+    return () => {
+      active = false;
+    };
+  }, [teamId]);
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -215,17 +247,109 @@ export function OverviewTab({ project, onRefresh }) {
           <h3>Team ({team?.name || "Assigned Team"})</h3>
           {members.length > 0 ? (
             <ul className="compact-list">
-              {members.map((m, i) => (
-                <li key={m._id || m.user?._id || i} className="compact-list-item">
-                  <span>{m.fullname || m.user?.fullname || m.username || "Member"}</span>
-                  {m.role ? <StatusBadge value={m.role} /> : null}
-                </li>
-              ))}
+              {members.map((m, i) => {
+                const u = m.user || m;
+                const uid = u._id || u.id;
+                const isLeader = Boolean(leaderId && uid && String(uid) === leaderId);
+                return (
+                  <li key={uid || i} className="compact-list-item">
+                    {uid ? (
+                      <Link
+                        to={`/student/students/${uid}`}
+                        state={{ from: `/student/projects/${projectId}`, fromLabel: "Back to Project Workspace" }}
+                        className="item-title-link"
+                      >
+                        {u.fullname || u.username || "Member"}
+                      </Link>
+                    ) : (
+                      <span>{u.fullname || u.username || "Member"}</span>
+                    )}
+                    {isLeader ? (
+                      <span className="badge badge-accent">Leader</span>
+                    ) : m.role ? (
+                      <StatusBadge value={m.role} />
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="muted-note">View team details in the Team tab.</p>
           )}
         </div>
+      </div>
+
+      <div className="card card-accent-violet">
+        <div className="card-header-row">
+          <h3>Assigned Faculty Mentor</h3>
+          <Link to="/student/mentorship" className="inline-link">
+            Mentorship
+          </Link>
+        </div>
+        {mentorInfo.mentor ? (
+          <ProfileCard
+            variant="mentor"
+            name={
+              mentorInfo.mentor.user?.fullname ||
+              mentorInfo.mentor.user?.username ||
+              "Faculty Mentor"
+            }
+            subtitle={[
+              mentorInfo.mentor.designation,
+              mentorInfo.mentor.department,
+              mentorInfo.mentor.institution,
+            ]
+              .filter(Boolean)
+              .join(" • ")}
+            bio={mentorInfo.mentor.bio}
+            photo={mentorInfo.mentor.profilePhoto}
+            to={
+              mentorInfo.mentor._id
+                ? `/student/faculty/${mentorInfo.mentor._id}`
+                : undefined
+            }
+            linkState={{
+              from: `/student/projects/${projectId}`,
+              fromLabel: "Back to Project Workspace",
+            }}
+            badges={[
+              {
+                label:
+                  mentorInfo.status === "accepted"
+                    ? "Assigned Mentor"
+                    : "Pending Acceptance",
+                tone: mentorInfo.status === "accepted" ? "success" : "warning",
+              },
+            ]}
+            chips={
+              Array.isArray(mentorInfo.mentor.mentorshipAreas) &&
+              mentorInfo.mentor.mentorshipAreas.length > 0
+                ? mentorInfo.mentor.mentorshipAreas
+                : mentorInfo.mentor.expertise || []
+            }
+            actions={
+              mentorInfo.mentor._id ? (
+                <Link
+                  to={`/student/faculty/${mentorInfo.mentor._id}`}
+                  state={{
+                    from: `/student/projects/${projectId}`,
+                    fromLabel: "Back to Project Workspace",
+                  }}
+                  className="btn-secondary-link"
+                >
+                  View Profile
+                </Link>
+              ) : null
+            }
+          />
+        ) : (
+          <p className="muted-note">
+            No mentor assigned yet.{" "}
+            <Link to="/student/faculty" className="inline-link">
+              Find a Faculty Mentor
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

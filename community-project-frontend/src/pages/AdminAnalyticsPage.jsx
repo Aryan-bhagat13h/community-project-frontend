@@ -13,7 +13,7 @@ function BarBreakdown({ title, entries }) {
     return (
       <div className="card">
         <h3>{title}</h3>
-        <p className="muted-note">No breakdown data returned by the backend.</p>
+        <p className="muted-note">No breakdown data available yet.</p>
       </div>
     );
   }
@@ -27,7 +27,7 @@ function BarBreakdown({ title, entries }) {
           return (
             <div key={e.label} className="chart-row">
               <div className="chart-row-head">
-                <span>{e.label}</span>
+                <span>{String(e.label).replace(/_/g, " ")}</span>
                 <strong>{e.value}</strong>
               </div>
               <div className="chart-track">
@@ -53,7 +53,7 @@ function objToEntries(obj) {
 }
 
 export function AdminAnalyticsPage() {
-  const [days, setDays] = useState("14");
+  const [days, setDays] = useState("30");
   const [stats, setStats] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [protoStats, setProtoStats] = useState(null);
@@ -83,10 +83,7 @@ export function AdminAnalyticsPage() {
         if (aRes.status === "fulfilled") setAnalytics(aRes.value?.data || null);
         if (pRes.status === "fulfilled") setProtoStats(pRes.value?.data || null);
         if (tRes.status === "fulfilled") setTestStats(tRes.value?.data || null);
-        if (
-          sRes.status === "rejected" &&
-          aRes.status === "rejected"
-        ) {
+        if (sRes.status === "rejected" && aRes.status === "rejected") {
           setError(getApiErrorMessage(sRes.reason, "Failed to load analytics."));
         }
       })
@@ -100,13 +97,27 @@ export function AdminAnalyticsPage() {
 
   const reload = useCallback(() => setReloadTick((t) => t + 1), []);
 
+  const mentorship = analytics?.mentorship || {};
+  const impact = analytics?.impact || {};
+  const breakdowns = analytics?.breakdowns || {};
+  const trends = analytics?.trends || {};
+
+  const awaitingReviewProjects =
+    (stats?.projects?.byStatus?.proposal_submitted || 0) +
+    (stats?.projects?.byStatus?.prototype_submitted || 0) +
+    (stats?.projects?.byStatus?.testing || 0) +
+    (stats?.projects?.byStatus?.final_report_submitted || 0);
+  const completedProjects = stats?.projects?.completed || 0;
+  const ongoingProjects = Math.max(0, (stats?.projects?.total || 0) - completedProjects);
+
   return (
     <div className="portal-page">
       <div className="portal-page-header">
         <div>
+          <span className="editorial-index">ECOSYSTEM ANALYTICS</span>
           <h1 className="portal-title">Platform Analytics</h1>
           <p className="portal-subtitle">
-            Live platform metrics, daily trends, prototype statistics, and test report analytics.
+            Real-time metrics across users, problems, project lifecycles, mentorships, and validated impact.
           </p>
         </div>
         <select
@@ -118,6 +129,8 @@ export function AdminAnalyticsPage() {
           <option value="7">Last 7 days</option>
           <option value="14">Last 14 days</option>
           <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="365">Last 365 days</option>
         </select>
       </div>
 
@@ -125,34 +138,154 @@ export function AdminAnalyticsPage() {
         <LoadingState message="Loading analytics..." />
       ) : error ? (
         <ErrorState message={error} onRetry={reload} />
-      ) : !stats && !analytics && !protoStats && !testStats ? (
+      ) : !stats && !analytics ? (
         <EmptyState title="No analytics data available" description="" />
       ) : (
-        <div className="portal-two-col">
-          <BarBreakdown
-            title="User Distribution"
-            entries={[
-              { label: "Students", value: stats?.totalStudents ?? stats?.studentsCount ?? 0 },
-              { label: "Faculty", value: stats?.totalFaculty ?? stats?.facultyCount ?? 0 },
-              { label: "Reporters", value: stats?.totalReporters ?? stats?.reportersCount ?? 0 },
-            ]}
-          />
-          <BarBreakdown
-            title="Problems by Verification"
-            entries={[
-              { label: "Pending", value: stats?.pendingProblems ?? 0 },
-              { label: "Verified", value: stats?.verifiedProblems ?? 0 },
-              { label: "Rejected", value: stats?.rejectedProblems ?? 0 },
-            ]}
-          />
-          <BarBreakdown
-            title="Prototype Statistics"
-            entries={objToEntries(protoStats?.byStatus || protoStats)}
-          />
-          <BarBreakdown
-            title="Test Report Statistics"
-            entries={objToEntries(testStats?.byStatus || testStats)}
-          />
+        <div className="stack-md">
+          {/* Platform Overview Telemetry */}
+          <div className="telemetry-strip">
+            <div className="telemetry-cell">
+              <span className="telemetry-val">{stats?.users?.total ?? 0}</span>
+              <span className="telemetry-lbl">Registered Users</span>
+            </div>
+            <div className="telemetry-cell">
+              <span className="telemetry-val">{stats?.problems?.total ?? 0}</span>
+              <span className="telemetry-lbl">
+                Problems ({stats?.problems?.byVerificationStatus?.verified ?? 0} Verified)
+              </span>
+            </div>
+            <div className="telemetry-cell">
+              <span className="telemetry-val">{ongoingProjects}</span>
+              <span className="telemetry-lbl">
+                Ongoing Projects ({completedProjects} Completed)
+              </span>
+            </div>
+            <div className="telemetry-cell">
+              <span className="telemetry-val">{mentorship.activeMentorships ?? 0}</span>
+              <span className="telemetry-lbl">Ongoing Mentorships</span>
+            </div>
+          </div>
+
+          {/* Impact & Mentorship Highlights */}
+          <div className="review-matrix">
+            <div className="review-tile">
+              <span className="editorial-index" style={{ marginBottom: 0 }}>IMPACT</span>
+              <span className="review-tile-count">{impact.problemsAddressed ?? 0}</span>
+              <span className="review-tile-label">Problems Addressed</span>
+            </div>
+            <div className="review-tile">
+              <span className="editorial-index" style={{ marginBottom: 0 }}>VALIDATED</span>
+              <span className="review-tile-count">
+                {(impact.approvedPrototypes ?? 0) + (impact.approvedFinalReports ?? 0)}
+              </span>
+              <span className="review-tile-label">Approved Prototypes &amp; Finals</span>
+            </div>
+            <div className="review-tile">
+              <span className="editorial-index" style={{ marginBottom: 0 }}>AVG PASS RATE</span>
+              <span className="review-tile-count">
+                {stats?.testReports?.avgPassRate !== null &&
+                stats?.testReports?.avgPassRate !== undefined
+                  ? `${stats.testReports.avgPassRate}%`
+                  : "—"}
+              </span>
+              <span className="review-tile-label">Test Report Pass Rate</span>
+            </div>
+            <div className="review-tile">
+              <span className="editorial-index" style={{ marginBottom: 0 }}>AVG SCORE</span>
+              <span className="review-tile-count">
+                {stats?.finalReports?.avgFinalScore ?? "—"}
+              </span>
+              <span className="review-tile-label">Final Report Average Score</span>
+            </div>
+          </div>
+
+          {/* Problem & Project Analytics */}
+          <div className="portal-two-col">
+            <BarBreakdown
+              title="Problems by Category"
+              entries={objToEntries(stats?.problems?.byCategory)}
+            />
+            <BarBreakdown
+              title="Problems by Severity & Verification"
+              entries={[
+                ...objToEntries(stats?.problems?.byVerificationStatus).map((e) => ({
+                  label: `Verification: ${e.label}`,
+                  value: e.value,
+                })),
+                ...objToEntries(stats?.problems?.bySeverity).map((e) => ({
+                  label: `Severity: ${e.label}`,
+                  value: e.value,
+                })),
+              ]}
+            />
+            <BarBreakdown
+              title="Problems by Location Type"
+              entries={objToEntries(breakdowns.problemsByLocationType)}
+            />
+            <BarBreakdown
+              title="Projects by Lifecycle Stage"
+              entries={[
+                ...objToEntries(stats?.projects?.byStatus),
+                { label: "Awaiting Review (Total)", value: awaitingReviewProjects },
+              ]}
+            />
+            <BarBreakdown
+              title="Projects by Category"
+              entries={objToEntries(breakdowns.projectsByCategory)}
+            />
+            <BarBreakdown
+              title="Mentorship Analytics"
+              entries={[
+                { label: "Total Faculty Mentors", value: mentorship.totalMentors ?? 0 },
+                { label: "Active Mentorships", value: mentorship.activeMentorships ?? 0 },
+                { label: "Pending Requests", value: mentorship.pendingRequests ?? 0 },
+                { label: "Accepted Requests", value: mentorship.acceptedRequests ?? 0 },
+                { label: "Rejected Requests", value: mentorship.rejectedRequests ?? 0 },
+              ]}
+            />
+            <BarBreakdown
+              title="User Distribution & Participation"
+              entries={[
+                ...objToEntries(stats?.users?.byRole),
+                { label: "Total Teams", value: stats?.teams?.total ?? 0 },
+                { label: "Active Users", value: stats?.users?.active ?? 0 },
+              ]}
+            />
+            <BarBreakdown
+              title="Prototype & Test Report Status"
+              entries={[
+                ...objToEntries(protoStats?.byStatus || stats?.prototypes?.byStatus).map((e) => ({
+                  label: `Prototype: ${e.label}`,
+                  value: e.value,
+                })),
+                ...objToEntries(testStats?.byStatus || stats?.testReports?.byStatus).map((e) => ({
+                  label: `Test Report: ${e.label}`,
+                  value: e.value,
+                })),
+              ]}
+            />
+          </div>
+
+          {/* Time-Series Trends */}
+          <div className="portal-two-col">
+            <BarBreakdown
+              title={`User Registrations (${days}d)`}
+              entries={(trends.usersRegistered || []).map((d) => ({ label: d.date, value: d.count }))}
+            />
+            <BarBreakdown
+              title={`Problems & Projects Created (${days}d)`}
+              entries={[
+                ...(trends.problemsReported || []).map((d) => ({
+                  label: `${d.date} (Problems)`,
+                  value: d.count,
+                })),
+                ...(trends.projectsCreated || []).map((d) => ({
+                  label: `${d.date} (Projects)`,
+                  value: d.count,
+                })),
+              ]}
+            />
+          </div>
         </div>
       )}
     </div>

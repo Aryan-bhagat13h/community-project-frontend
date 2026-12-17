@@ -1,47 +1,70 @@
 :root {
-  /* SolveSphere Editorial + Material 3 Expressive Palette */
-  --bg-page: #f8fafc;
+  /* SolveSphere — Material 3 Expressive Design Tokens */
+  --bg-page: #fdfbf7;
   --bg-surface: #ffffff;
-  --bg-muted: #f4f6fb;
-  --bg-subtle: #eaeef7;
-  --bg-midnight: #0b1120;
-  --bg-midnight-elevated: #111a2e;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --text-on-dark: #f8fafc;
-  --text-on-dark-muted: #94a3b8;
+  --bg-muted: #f4f1ea;
+  --bg-subtle: #e9e5dc;
 
-  --accent-indigo: #4f46e5;
-  --accent-indigo-hover: #4338ca;
-  --accent-indigo-tonal: #eef2ff;
-  --accent-indigo-tonal-border: #c7d2fe;
-  --accent-violet: #7c3aed;
-  --accent-cyan: #06b6d4;
-  --accent-teal: #0d9488;
-  --accent-coral: #f43f5e;
-  --accent-amber: #f59e0b;
-  --accent-lime: #84cc16;
-  --accent-lavender: #ede9fe;
+  /* Expressive Solid Colour System */
+  --m3-indigo: #1e1b4b;
+  --m3-indigo-on: #e0e7ff;
+  --m3-cobalt: #1d4ed8;
+  --m3-cobalt-soft: #dbeafe;
+  --m3-violet: #6d28d9;
+  --m3-lavender: #ede9fe;
+  --m3-cyan: #0891b2;
+  --m3-cyan-soft: #cffafe;
+  --m3-turquoise: #0f766e;
+  --m3-turquoise-soft: #ccfbf1;
+  --m3-coral: #be123c;
+  --m3-coral-soft: #ffe4e6;
+  --m3-tangerine: #ea580c;
+  --m3-amber: #d97706;
+  --m3-amber-soft: #fef3c7;
+  --m3-lime: #65a30d;
+  --m3-lime-soft: #ecfccb;
+  --m3-ivory: #fdfbf7;
+  --m3-charcoal: #111827;
 
-  --portal-accent: #6366f1;
-  --portal-accent-2: #06b6d4;
-  --portal-glass-dark: rgba(11, 17, 32, 0.88);
-  --portal-glass-border: rgba(255, 255, 255, 0.13);
+  --bg-midnight: var(--m3-indigo);
+  --bg-midnight-elevated: #272361;
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #6b7280;
+  --text-on-dark: #fdfbf7;
+  --text-on-dark-muted: #c7d2fe;
 
-  --border-color: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.16);
-  --border-glass: rgba(255, 255, 255, 0.65);
+  --accent-indigo: #3730a3;
+  --accent-indigo-hover: #312e81;
+  --accent-indigo-tonal: #e0e7ff;
+  --accent-indigo-tonal-border: #a5b4fc;
+  --accent-violet: var(--m3-violet);
+  --accent-cyan: var(--m3-cyan);
+  --accent-teal: var(--m3-turquoise);
+  --accent-coral: var(--m3-coral);
+  --accent-amber: var(--m3-amber);
+  --accent-lime: var(--m3-lime);
+  --accent-lavender: var(--m3-lavender);
 
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
+  --portal-accent: var(--m3-cobalt);
+  --portal-accent-2: var(--m3-cyan);
+  --portal-glass-bg: rgba(255, 255, 255, 0.58);
+  --portal-glass-border: rgba(255, 255, 255, 0.78);
+
+  --border-color: rgba(17, 24, 39, 0.11);
+  --border-strong: rgba(17, 24, 39, 0.22);
+  --border-glass: rgba(255, 255, 255, 0.72);
+
+  /* Varied M3 Expressive Shape Scale */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
   --radius-pill: 9999px;
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 10px 26px -10px rgba(15, 23, 42, 0.1), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 20px 44px -16px rgba(15, 23, 42, 0.16);
-  --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.18);
+  --shadow-sm: 0 2px 6px rgba(17, 24, 39, 0.05);
+  --shadow-md: 0 12px 28px -10px rgba(17, 24, 39, 0.12);
+  --shadow-lg: 0 22px 44px -16px rgba(17, 24, 39, 0.18);
+  --focus-ring: 0 0 0 3px rgba(55, 48, 163, 0.22);
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --transition-fast: 0.16s var(--ease-out);
   --transition-med: 0.24s var(--ease-out);

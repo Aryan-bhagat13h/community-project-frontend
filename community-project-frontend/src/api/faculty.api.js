@@ -27,8 +27,8 @@ export async function getCurrentMentorship() {
   return response.data;
 }
 
-export async function endCurrentMentorship() {
-  const response = await api.delete("/faculty/mentorship");
+export async function endCurrentMentorship(payload) {
+  const response = await api.delete("/faculty/mentorship", payload ? { data: payload } : undefined);
   return response.data;
 }
 

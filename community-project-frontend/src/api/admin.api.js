@@ -138,6 +138,11 @@ export async function listAdminProjects(params = {}) {
   return response.data;
 }
 
+export async function getAdminProjectDetails(projectId) {
+  const response = await api.get(`/admin/projects/${projectId}`);
+  return response.data;
+}
+
 export async function setAdminProjectStatus(projectId, status, note) {
   const response = await api.patch(`/admin/projects/${projectId}/status`, {
     status,

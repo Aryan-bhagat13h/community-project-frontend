@@ -17,11 +17,19 @@ import { StatusBadge } from "../components/StatusBadge";
 import { EmptyState, ErrorState, LoadingState } from "../components/StateFeedback";
 
 const REVIEW_TABS = [
-  { id: "proposal", label: "Proposal Reviews" },
-  { id: "prototype", label: "Prototype Reviews" },
-  { id: "test-report", label: "Testing Report Reviews" },
-  { id: "final-report", label: "Final Report Reviews" },
+  { id: "proposal", label: "Proposal Reviews", typeLabel: "Proposal" },
+  { id: "prototype", label: "Prototype Reviews", typeLabel: "Prototype" },
+  { id: "test-report", label: "Testing Report Reviews", typeLabel: "Testing Report" },
+  { id: "final-report", label: "Final Report Reviews", typeLabel: "Final Report" },
 ];
+
+const PENDING_STATUSES = new Set(["submitted", "under_review"]);
+const RETURNED_STATUSES = new Set(["changes_requested", "needs_revision"]);
+const COMPLETED_STATUSES = new Set(["approved", "rejected"]);
+
+function getItemStatus(item) {
+  return String(item?.reviewStatus || item?.status || "submitted").toLowerCase();
+}
 
 function extractList(data, keys) {
   if (Array.isArray(data)) return data;
@@ -68,7 +76,13 @@ export function FacultyReviewsPage() {
         setItems(list);
       })
       .catch((err) => {
-        if (active) setError(getApiErrorMessage(err, "Failed to load review queue."));
+        if (!active) return;
+        const status = err?.response?.status;
+        if (status === 404) {
+          setItems([]);
+        } else {
+          setError(getApiErrorMessage(err, "Failed to load review queue."));
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -180,37 +194,98 @@ export function FacultyReviewsPage() {
           description="Assigned submissions for this stage will appear here once teams submit them."
         />
       ) : (
-        <div className="three-col-grid">
-          {items.map((item) => {
-            const id = item._id || item.id;
-            const project =
-              typeof item.projectId === "object" ? item.projectId : item.project;
-            return (
-              <article key={id} className="entity-card">
-                <div className="badge-row">
-                  <StatusBadge value={item.reviewStatus || item.status || "submitted"} />
-                </div>
-                <h3 className="entity-card-title">{item.title || "Submission"}</h3>
-                {project?.projectName ? (
-                  <p className="entity-card-sub">Project: {project.projectName}</p>
-                ) : null}
-                {item.createdAt ? (
-                  <p className="entity-card-sub">
-                    Submitted: {new Date(item.createdAt).toLocaleDateString()}
-                  </p>
-                ) : null}
-                <div className="actions-row">
-                  <button
-                    type="button"
-                    onClick={() => openSubmission(item)}
-                    className="btn-primary"
-                  >
-                    Open for Review
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+        <div className="stack-md">
+          {[
+            {
+              key: "pending",
+              title: "Pending Reviews",
+              list: items.filter((it) => PENDING_STATUSES.has(getItemStatus(it))),
+            },
+            {
+              key: "returned",
+              title: "Returned / Changes Requested",
+              list: items.filter((it) => RETURNED_STATUSES.has(getItemStatus(it))),
+            },
+            {
+              key: "completed",
+              title: "Completed Reviews",
+              list: items.filter((it) => COMPLETED_STATUSES.has(getItemStatus(it))),
+            },
+          ]
+            .filter((group) => group.list.length > 0)
+            .map((group) => {
+              const typeLabel =
+                REVIEW_TABS.find((t) => t.id === activeTab)?.typeLabel || "Submission";
+              return (
+                <section key={group.key} className="review-section-group">
+                  <div className="card-header-row" style={{ marginBottom: "0.75rem" }}>
+                    <h2>
+                      {group.title}{" "}
+                      <span className="badge badge-neutral">{group.list.length}</span>
+                    </h2>
+                  </div>
+                  <div className="three-col-grid">
+                    {group.list.map((item) => {
+                      const id = item._id || item.id;
+                      const project =
+                        typeof item.projectId === "object" ? item.projectId : item.project;
+                      const team = typeof item.team === "object" ? item.team : null;
+                      const submitter =
+                        typeof item.submittedBy === "object"
+                          ? item.submittedBy
+                          : typeof item.createdBy === "object"
+                            ? item.createdBy
+                            : null;
+                      const dateVal = item.submittedAt || item.createdAt;
+                      const status = getItemStatus(item);
+                      const isPending = PENDING_STATUSES.has(status);
+                      return (
+                        <article key={id} className="entity-card">
+                          <div className="badge-row">
+                            <StatusBadge value={status} />
+                            <span className="tech-chip">{typeLabel}</span>
+                          </div>
+                          <h3 className="entity-card-title">
+                            {item.title || `${typeLabel} Submission`}
+                          </h3>
+                          {project?.projectName ? (
+                            <p className="entity-card-sub">
+                              Project: {project.projectName}
+                            </p>
+                          ) : null}
+                          {(team?.name || submitter) ? (
+                            <p className="entity-card-sub">
+                              {[
+                                team?.name ? `Team: ${team.name}` : "",
+                                submitter
+                                  ? `By: ${submitter.fullname || submitter.username}`
+                                  : "",
+                              ]
+                                .filter(Boolean)
+                                .join(" • ")}
+                            </p>
+                          ) : null}
+                          {dateVal ? (
+                            <p className="entity-card-sub">
+                              Submitted: {new Date(dateVal).toLocaleDateString()}
+                            </p>
+                          ) : null}
+                          <div className="actions-row">
+                            <button
+                              type="button"
+                              onClick={() => openSubmission(item)}
+                              className={isPending ? "btn-primary" : "btn-secondary"}
+                            >
+                              {isPending ? "Open for Review" : "View Review"}
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
         </div>
       )}
     </div>

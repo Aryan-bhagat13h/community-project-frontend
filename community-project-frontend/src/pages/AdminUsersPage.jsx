@@ -312,70 +312,191 @@ export function AdminUsersPage() {
         </div>
       )}
 
-      {selectedUserDetail?.user ? (
-        <div className="card">
-          <div className="card-header-row">
-            <h3>
-              User Details: {selectedUserDetail.user.fullname || selectedUserDetail.user.username}
-            </h3>
-            <button
-              type="button"
-              onClick={() => setSelectedUserDetail(null)}
-              className="btn-ghost"
-            >
-              Close
-            </button>
-          </div>
-          <div className="details-facts">
-            <div className="fact-box">
-              <span className="fact-label">Username</span>
-              <span className="fact-value">@{selectedUserDetail.user.username}</span>
+      {selectedUserDetail?.user ? (() => {
+        const du = selectedUserDetail.user;
+        const dp = selectedUserDetail.profile;
+        const rp = dp?.roleProfile;
+        const rd = selectedUserDetail.roleDetails;
+        const initial = (du.fullname || du.username || "U").charAt(0).toUpperCase();
+        return (
+          <div className="card stack-sm">
+            <div className="card-header-row">
+              <div className="profile-hero-row">
+                <div className="profile-avatar-xl" aria-hidden="true">
+                  {dp?.profilePhoto ? (
+                    <img src={dp.profilePhoto} alt="" className="profile-avatar-img" />
+                  ) : (
+                    <span>{initial}</span>
+                  )}
+                </div>
+                <div>
+                  <div className="badge-row">
+                    <StatusBadge value={du.role} />
+                    <StatusBadge value={du.isActive ? "verified" : "rejected"} />
+                  </div>
+                  <h3 style={{ marginTop: "0.35rem", marginBottom: 0 }}>
+                    {du.fullname || du.username}
+                  </h3>
+                  <p className="item-sub">
+                    @{du.username} • {du.email}
+                    {dp?.phone ? ` • ${dp.phone}` : ""}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedUserDetail(null)}
+                className="btn-ghost"
+              >
+                Close
+              </button>
             </div>
-            <div className="fact-box">
-              <span className="fact-label">Email</span>
-              <span className="fact-value">{selectedUserDetail.user.email}</span>
-            </div>
-            <div className="fact-box">
-              <span className="fact-label">Role</span>
-              <span className="fact-value">{selectedUserDetail.user.role}</span>
-            </div>
-            <div className="fact-box">
-              <span className="fact-label">Status</span>
-              <span className="fact-value">
-                {selectedUserDetail.user.isActive ? "Active" : "Deactivated"}
-              </span>
-            </div>
-          </div>
 
-          {isSuperAdmin ? (
-            <div className="toolbar-row" style={{ marginTop: "1rem", marginBottom: 0 }}>
-              <select
-                value={adminTypeInput}
-                onChange={(e) => setAdminTypeInput(e.target.value)}
-                className="filter-select"
-              >
-                <option value="moderator">moderator</option>
-                <option value="verifier">verifier</option>
-                <option value="super_admin">super_admin</option>
-              </select>
-              <button
-                type="button"
-                onClick={() => handleSuperAdminPromote(selectedUserDetail.user._id)}
-                className="btn-secondary"
-              >
-                <Shield size={14} /> Create Admin Profile
-              </button>
-              <button
-                type="button"
-                onClick={() => handleChangeAdminType(selectedUserDetail.user._id)}
-                className="btn-secondary"
-              >
-                Change Admin Type
-              </button>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
+            {dp?.bio ? <p className="details-body">{dp.bio}</p> : null}
+
+            {/* Role-specific details */}
+            {du.role === "student" ? (
+              <div className="stack-sm">
+                <div className="details-facts">
+                  <div className="fact-box">
+                    <span className="fact-label">College / Department</span>
+                    <span className="fact-value">
+                      {[rp?.college, rp?.department].filter(Boolean).join(" • ") || "—"}
+                    </span>
+                  </div>
+                  <div className="fact-box">
+                    <span className="fact-label">Degree / Year</span>
+                    <span className="fact-value">
+                      {[rp?.degree, rp?.currentYear ? `Year ${rp.currentYear}` : ""]
+                        .filter(Boolean)
+                        .join(" • ") || "—"}
+                    </span>
+                  </div>
+                  <div className="fact-box">
+                    <span className="fact-label">Assigned Mentor</span>
+                    <span className="fact-value">
+                      {rd?.assignedMentor?.user?.fullname ||
+                        rd?.assignedMentor?.user?.username ||
+                        "Unassigned"}
+                    </span>
+                  </div>
+                  <div className="fact-box">
+                    <span className="fact-label">Teams / Projects</span>
+                    <span className="fact-value">
+                      {rd?.teams?.length ?? 0} team(s) • {rd?.projects?.length ?? 0} project(s)
+                    </span>
+                  </div>
+                </div>
+                {Array.isArray(rp?.skills) && rp.skills.length > 0 ? (
+                  <div className="tech-list">
+                    {rp.skills.map((s) => (
+                      <span key={s} className="tech-chip">{s}</span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
+            {du.role === "faculty" ? (
+              <div className="stack-sm">
+                <div className="details-facts">
+                  <div className="fact-box">
+                    <span className="fact-label">Designation &amp; Department</span>
+                    <span className="fact-value">
+                      {[rp?.designation, rp?.department].filter(Boolean).join(" • ") || "—"}
+                    </span>
+                  </div>
+                  <div className="fact-box">
+                    <span className="fact-label">Institution</span>
+                    <span className="fact-value">{rp?.institution || "—"}</span>
+                  </div>
+                  <div className="fact-box">
+                    <span className="fact-label">Mentorship Workload</span>
+                    <span className="fact-value">
+                      {rd?.activeTeamCount ?? 0} / {rd?.maxTeams ?? 5} teams ({rd?.pendingRequestsCount ?? 0} pending)
+                    </span>
+                  </div>
+                  <div className="fact-box">
+                    <span className="fact-label">Mentored Projects</span>
+                    <span className="fact-value">{rd?.mentoredProjects?.length ?? 0}</span>
+                  </div>
+                </div>
+                {Array.isArray(rp?.expertise) && rp.expertise.length > 0 ? (
+                  <div className="tech-list">
+                    {rp.expertise.map((e) => (
+                      <span key={e} className="tech-chip">{e}</span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
+            {du.role === "reporter" ? (
+              <div className="stack-sm">
+                <div className="details-facts">
+                  <div className="fact-box">
+                    <span className="fact-label">Reporter Type</span>
+                    <span className="fact-value">{rp?.reporterType || "—"}</span>
+                  </div>
+                  <div className="fact-box">
+                    <span className="fact-label">Organization</span>
+                    <span className="fact-value">{rp?.organizationName || "—"}</span>
+                  </div>
+                  <div className="fact-box">
+                    <span className="fact-label">Problems Submitted</span>
+                    <span className="fact-value">{rd?.problems?.length ?? 0}</span>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {(du.role === "admin" || du.role === "super_admin") ? (
+              <div className="details-facts">
+                <div className="fact-box">
+                  <span className="fact-label">Admin Type</span>
+                  <span className="fact-value">{rp?.adminType || du.role}</span>
+                </div>
+                <div className="fact-box">
+                  <span className="fact-label">Permissions</span>
+                  <span className="fact-value">
+                    {Array.isArray(rp?.permissions) && rp.permissions.length > 0
+                      ? rp.permissions.join(", ")
+                      : "Standard Role Permissions"}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+
+            {isSuperAdmin ? (
+              <div className="toolbar-row" style={{ marginTop: "0.75rem", marginBottom: 0 }}>
+                <select
+                  value={adminTypeInput}
+                  onChange={(e) => setAdminTypeInput(e.target.value)}
+                  className="filter-select"
+                >
+                  <option value="moderator">moderator</option>
+                  <option value="verifier">verifier</option>
+                  <option value="super_admin">super_admin</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => handleSuperAdminPromote(du._id)}
+                  className="btn-secondary"
+                >
+                  <Shield size={14} /> Create Admin Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleChangeAdminType(du._id)}
+                  className="btn-secondary"
+                >
+                  Change Admin Type
+                </button>
+              </div>
+            ) : null}
+          </div>
+        );
+      })() : null}
 
       {loading ? (
         <LoadingState message="Loading records..." />
@@ -397,7 +518,13 @@ export function AdminUsersPage() {
                             <StatusBadge value={u.role} />
                             <StatusBadge value={u.isActive ? "verified" : "rejected"} />
                           </div>
-                          <p className="item-title">{u.fullname || u.username}</p>
+                          <button
+                            type="button"
+                            onClick={() => handleViewUser(uid)}
+                            className="profile-card-name-btn"
+                          >
+                            {u.fullname || u.username}
+                          </button>
                           <p className="item-sub">
                             @{u.username} • {u.email}
                           </p>
@@ -408,7 +535,7 @@ export function AdminUsersPage() {
                             onClick={() => handleViewUser(uid)}
                             className="btn-secondary"
                           >
-                            Details
+                            View Profile
                           </button>
                           <button
                             type="button"

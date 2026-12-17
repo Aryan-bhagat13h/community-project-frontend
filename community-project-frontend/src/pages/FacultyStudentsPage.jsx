@@ -40,8 +40,26 @@ export function FacultyStudentsPage() {
   const reload = useCallback(() => setReloadTick((t) => t + 1), []);
 
   const members = useMemo(() => {
-    const list = mentorship?.team?.teamMembers || mentorship?.team?.members;
-    return Array.isArray(list) ? list : [];
+    const teamsList = Array.isArray(mentorship?.teams)
+      ? mentorship.teams
+      : mentorship?.team
+        ? [mentorship.team]
+        : [];
+    const list = [];
+    const seen = new Set();
+    for (const t of teamsList) {
+      const tMembers = t?.teamMembers || t?.members || [];
+      for (const m of tMembers) {
+        const u = m.user || m;
+        const uid = String(u?._id || u?.id || "");
+        const key = `${t._id || t.id}-${uid}`;
+        if (uid && !seen.has(key)) {
+          seen.add(key);
+          list.push({ ...m, teamName: t.name, teamId: t._id || t.id });
+        }
+      }
+    }
+    return list;
   }, [mentorship]);
   const projects = Array.isArray(mentorship?.projects) ? mentorship.projects : [];
 
@@ -108,8 +126,8 @@ export function FacultyStudentsPage() {
                   {u.username ? `@${u.username}` : ""}
                   {u.email ? ` • ${u.email}` : ""}
                 </p>
-                {mentorship?.team?.name ? (
-                  <p className="entity-card-sub">Team: {mentorship.team.name}</p>
+                {m.teamName || mentorship?.team?.name ? (
+                  <p className="entity-card-sub">Team: {m.teamName || mentorship?.team?.name}</p>
                 ) : null}
                 {projects.length > 0 ? (
                   <div className="actions-row">

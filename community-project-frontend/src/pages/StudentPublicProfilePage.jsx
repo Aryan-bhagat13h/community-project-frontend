@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink, UserCheck, UserPlus } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getApiErrorMessage } from "../api/axios";
 import { getStudentDirectoryProfile } from "../api/students.api";
 import { addTeamMembers, listMyTeams, requestJoinTeam } from "../api/teams.api";
@@ -10,8 +10,20 @@ import { useAuth } from "../context/authContext";
 
 export function StudentPublicProfilePage() {
   const { id: studentUserId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const currentUserId = user?._id || user?.id;
+
+  const handleBack = () => {
+    if (location.state?.from) {
+      navigate(location.state.from);
+    } else if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate("/student/students");
+    }
+  };
 
   const [student, setStudent] = useState(null);
   const [myTeams, setMyTeams] = useState([]);
@@ -114,10 +126,10 @@ export function StudentPublicProfilePage() {
 
   return (
     <div className="portal-page">
-      <Link to="/student/students" className="back-link">
+      <button type="button" onClick={handleBack} className="back-link btn-link-reset">
         <ArrowLeft size={16} aria-hidden="true" />
-        Back to Find Students
-      </Link>
+        {location.state?.fromLabel || "Back"}
+      </button>
 
       {feedback.message ? (
         <div
@@ -137,11 +149,20 @@ export function StudentPublicProfilePage() {
         <div className="stack-md">
           <section className="card">
             <div className="card-header-row">
-              <div>
-                <h1 className="portal-title">{student.fullname || student.username}</h1>
-                <p className="portal-subtitle">
-                  @{student.username} • {student.email} • ID: <code>{student._id}</code>
-                </p>
+              <div className="profile-hero-row">
+                <div className="profile-avatar-xl" aria-hidden="true">
+                  {student.profilePhoto ? (
+                    <img src={student.profilePhoto} alt="" className="profile-avatar-img" />
+                  ) : (
+                    <span>{(student.fullname || student.username || "S").charAt(0).toUpperCase()}</span>
+                  )}
+                </div>
+                <div>
+                  <h1 className="portal-title">{student.fullname || student.username}</h1>
+                  <p className="portal-subtitle">
+                    @{student.username} • {student.email} • ID: <code>{student._id}</code>
+                  </p>
+                </div>
               </div>
               {myTeams.length > 0 && String(student._id) !== String(currentUserId) ? (
                 <div className="actions-row" style={{ marginTop: 0 }}>

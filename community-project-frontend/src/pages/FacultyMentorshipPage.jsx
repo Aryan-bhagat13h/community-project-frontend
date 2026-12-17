@@ -99,12 +99,12 @@ export function FacultyMentorshipPage() {
     }
   };
 
-  const handleEndMentorship = async () => {
-    if (!window.confirm("End your current team mentorship? The team will be notified.")) return;
+  const handleEndMentorship = async (teamId) => {
+    if (!window.confirm("End mentorship for this team? The team will be notified.")) return;
     setBusy(true);
     setFeedback({ type: "", message: "" });
     try {
-      await endCurrentMentorship();
+      await endCurrentMentorship(teamId ? { teamId } : undefined);
       setFeedback({ type: "success", message: "Mentorship ended." });
       reload();
     } catch (err) {
@@ -113,6 +113,14 @@ export function FacultyMentorshipPage() {
       setBusy(false);
     }
   };
+
+  const activeTeams = Array.isArray(mentorship?.teams)
+    ? mentorship.teams
+    : mentorship?.team
+      ? [mentorship.team]
+      : [];
+  const activeCount = mentorship?.activeTeamCount ?? activeTeams.length;
+  const maxTeams = mentorship?.maxTeams ?? 5;
 
   return (
     <div className="portal-page">
@@ -141,43 +149,54 @@ export function FacultyMentorshipPage() {
         <ErrorState message={error} onRetry={reload} />
       ) : (
         <div className="stack-md">
-          {/* Active Mentorship */}
+          {/* Active Mentorships */}
           <section className="card">
             <div className="card-header-row">
-              <h2>Active Mentorship</h2>
-              {mentorship?.team ? <StatusBadge value="verified" /> : null}
+              <h2>Active Mentorships ({activeCount} / {maxTeams} teams)</h2>
+              <span className={`badge badge-${activeCount < maxTeams ? "success" : "warning"}`}>
+                {activeCount < maxTeams ? `${maxTeams - activeCount} slot(s) open` : "At capacity"}
+              </span>
             </div>
-            {mentorship?.team ? (
+            {activeTeams.length > 0 ? (
               <div className="stack-sm">
-                <p>
-                  <strong>Team:</strong> {mentorship.team.name}
-                </p>
-                {mentorship.mentoredSince ? (
-                  <p className="muted-note">
-                    Mentoring since {new Date(mentorship.mentoredSince).toLocaleDateString()}
-                  </p>
-                ) : null}
-                <div className="actions-row">
-                  <Link to="/faculty/students" className="btn-secondary-link">
-                    View Students
-                  </Link>
-                  <Link to="/faculty/projects" className="btn-secondary-link">
-                    View Projects
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleEndMentorship}
-                    disabled={busy}
-                    className="btn-ghost"
-                  >
-                    <Trash2 size={15} aria-hidden="true" /> End Mentorship
-                  </button>
-                </div>
+                <ul className="compact-list">
+                  {activeTeams.map((teamItem) => {
+                    const tid = teamItem._id || teamItem.id;
+                    const since = mentorship?.mentoredSinceByTeam?.[tid] || mentorship?.mentoredSince;
+                    return (
+                      <li key={tid} className="compact-list-item">
+                        <div>
+                          <p className="item-title">{teamItem.name}</p>
+                          <p className="item-sub">
+                            {Array.isArray(teamItem.teamMembers) ? teamItem.teamMembers.length : 0} member(s)
+                            {since ? ` • Since ${new Date(since).toLocaleDateString()}` : ""}
+                          </p>
+                        </div>
+                        <div className="actions-row" style={{ marginTop: 0 }}>
+                          <Link to="/faculty/students" className="btn-secondary-link">
+                            Students
+                          </Link>
+                          <Link to="/faculty/projects" className="btn-secondary-link">
+                            Projects
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleEndMentorship(tid)}
+                            disabled={busy}
+                            className="btn-ghost"
+                          >
+                            <Trash2 size={15} aria-hidden="true" /> End
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             ) : (
               <EmptyState
                 title="No active mentorship"
-                description="You are not currently mentoring a team."
+                description="You are not currently mentoring any team."
               />
             )}
           </section>

@@ -1,22 +1,31 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Trash2, UserPlus } from "lucide-react";
+import { Check, Plus, Trash2, UserPlus, X } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getApiErrorMessage } from "../api/axios";
+import { listMyProjects } from "../api/projects.api";
 import {
+  acceptJoinRequest,
   addTeamMembers,
   createTeam,
   listMyTeams,
+  listTeamJoinRequests,
+  rejectJoinRequest,
   removeTeamMember,
   requestJoinTeam,
 } from "../api/teams.api";
-import { StatusBadge } from "../components/StatusBadge";
+import { ProfileCard } from "../components/ProfileCard";
 import { EmptyState, ErrorState, LoadingState } from "../components/StateFeedback";
+import { useAuth } from "../context/authContext";
 
 export function StudentTeamsPage() {
   const { id: routeTeamId } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const currentUserId = String(user?._id || user?.id || "");
 
   const [teams, setTeams] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [joinRequests, setJoinRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState({ type: "", message: "" });
@@ -39,15 +48,21 @@ export function StudentTeamsPage() {
           setLoading(true);
           setError("");
         }
-        return listMyTeams();
+        return Promise.allSettled([listMyTeams(), listMyProjects()]);
       })
-      .then((res) => {
+      .then(([teamsRes, projRes]) => {
         if (!active) return;
-        const list = Array.isArray(res?.data) ? res.data : res?.data?.teams || [];
-        setTeams(list);
-      })
-      .catch((err) => {
-        if (active) setError(getApiErrorMessage(err, "Failed to load teams."));
+        if (teamsRes.status === "fulfilled") {
+          const raw = teamsRes.value?.data;
+          const list = Array.isArray(raw) ? raw : raw?.teams || [];
+          setTeams(list);
+        } else {
+          setError(getApiErrorMessage(teamsRes.reason, "Failed to load teams."));
+        }
+        if (projRes.status === "fulfilled") {
+          const rawP = projRes.value?.data;
+          setProjects(Array.isArray(rawP) ? rawP : rawP?.projects || []);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -62,6 +77,32 @@ export function StudentTeamsPage() {
   const selectedTeam =
     teams.find((t) => (t._id || t.id) === routeTeamId) || teams[0] || null;
   const selectedId = selectedTeam?._id || selectedTeam?.id;
+  const selectedLeaderId = String(
+    (typeof selectedTeam?.leader === "object"
+      ? selectedTeam.leader?._id || selectedTeam.leader?.id
+      : selectedTeam?.leader) || ""
+  );
+  const isLeaderOfSelected = Boolean(currentUserId && selectedLeaderId && currentUserId === selectedLeaderId);
+
+  useEffect(() => {
+    if (!selectedId || !isLeaderOfSelected) {
+      setJoinRequests([]);
+      return;
+    }
+    let active = true;
+    listTeamJoinRequests(selectedId)
+      .then((res) => {
+        if (!active) return;
+        const raw = res?.data;
+        setJoinRequests(Array.isArray(raw) ? raw : raw?.requests || []);
+      })
+      .catch(() => {
+        if (active) setJoinRequests([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedId, isLeaderOfSelected, reloadTick]);
 
   const handleCreateTeam = async (e) => {
     e.preventDefault();
@@ -129,6 +170,33 @@ export function StudentTeamsPage() {
       setFeedback({ type: "error", message: getApiErrorMessage(err, "Failed to remove member.") });
     }
   };
+
+  const handleRespondJoinRequest = async (requestId, accept) => {
+    if (!selectedId) return;
+    setFeedback({ type: "", message: "" });
+    try {
+      if (accept) {
+        await acceptJoinRequest(selectedId, requestId);
+        setFeedback({ type: "success", message: "Join request accepted." });
+      } else {
+        await rejectJoinRequest(selectedId, requestId);
+        setFeedback({ type: "success", message: "Join request rejected." });
+      }
+      reload();
+    } catch (err) {
+      setFeedback({ type: "error", message: getApiErrorMessage(err, "Failed to process join request.") });
+    }
+  };
+
+  const teamProjects = projects.filter((p) => {
+    const pTeamId =
+      typeof p.team === "object"
+        ? p.team?._id || p.team?.id
+        : typeof p.teamId === "object"
+          ? p.teamId?._id || p.teamId?.id
+          : p.team || p.teamId;
+    return selectedId && String(pTeamId) === String(selectedId);
+  });
 
   const members = Array.isArray(selectedTeam?.teamMembers)
     ? selectedTeam.teamMembers
@@ -286,30 +354,65 @@ export function StudentTeamsPage() {
 
           {selectedTeam ? (
             <section className="card">
-              <h3>{selectedTeam.name} — Members</h3>
-              {selectedTeam.description ? (
-                <p className="muted-note">{selectedTeam.description}</p>
-              ) : null}
+              <div className="card-header-row">
+                <div>
+                  <h3>{selectedTeam.name}</h3>
+                  {selectedTeam.description ? (
+                    <p className="muted-note">{selectedTeam.description}</p>
+                  ) : null}
+                </div>
+                <span className="badge badge-neutral">
+                  {members.length} / {selectedTeam.maxMembers || 5} members
+                </span>
+              </div>
+
               {leader ? (
-                <p>
-                  <strong>Leader:</strong> {leader.fullname || leader.username}
+                <p style={{ marginBottom: "0.75rem" }}>
+                  <strong>Team Leader:</strong>{" "}
+                  <Link
+                    to={`/student/students/${leader._id || leader.id}`}
+                    state={{ from: `/student/team/${selectedId}`, fromLabel: "Back to My Team" }}
+                    className="inline-link"
+                  >
+                    {leader.fullname || leader.username}
+                  </Link>
                 </p>
               ) : null}
 
-              <form onSubmit={handleAddMember} className="toolbar-row">
-                <input
-                  type="text"
-                  value={memberUserId}
-                  onChange={(e) => setMemberUserId(e.target.value)}
-                  placeholder="Add member by User ID..."
-                  className="search-bar-input"
-                />
-                <button type="submit" className="btn-secondary">
-                  <UserPlus size={15} aria-hidden="true" /> Add
-                </button>
-              </form>
+              {teamProjects.length > 0 ? (
+                <div className="details-section" style={{ marginTop: "0.75rem", paddingTop: "0.75rem", marginBottom: "1rem" }}>
+                  <p className="item-sub" style={{ marginBottom: "0.45rem" }}>
+                    <strong>Associated Projects</strong>
+                  </p>
+                  <div className="badge-row">
+                    {teamProjects.map((proj) => {
+                      const pid = proj._id || proj.id;
+                      return (
+                        <Link key={pid} to={`/student/projects/${pid}`} className="btn-secondary-link">
+                          {proj.projectName || proj.title}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
 
-              <ul className="compact-list">
+              {isLeaderOfSelected ? (
+                <form onSubmit={handleAddMember} className="toolbar-row">
+                  <input
+                    type="text"
+                    value={memberUserId}
+                    onChange={(e) => setMemberUserId(e.target.value)}
+                    placeholder="Add member by User ID..."
+                    className="search-bar-input"
+                  />
+                  <button type="submit" className="btn-secondary">
+                    <UserPlus size={15} aria-hidden="true" /> Add
+                  </button>
+                </form>
+              ) : null}
+
+              <div className="stack-sm">
                 {members.map((m, idx) => {
                   const u = m.user || m.userId || m;
                   const mid =
@@ -318,26 +421,91 @@ export function StudentTeamsPage() {
                     typeof u === "object"
                       ? u.fullname || u.username || u.email || mid
                       : mid;
+                  const isMemberLeader = Boolean(mid && selectedLeaderId && String(mid) === selectedLeaderId);
+                  const badges = [
+                    ...(isMemberLeader ? [{ label: "Team Leader", tone: "accent" }] : []),
+                    ...(!isMemberLeader ? [{ label: m.role || "Member", tone: "neutral" }] : []),
+                  ];
                   return (
-                    <li key={mid || idx} className="compact-list-item">
-                      <div>
-                        <p className="item-title">{displayName || "Member"}</p>
-                        {m.role ? <StatusBadge value={m.role} /> : null}
-                      </div>
-                      {mid ? (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveMember(mid)}
-                          className="btn-ghost"
-                          title="Remove member"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      ) : null}
-                    </li>
+                    <ProfileCard
+                      key={mid || idx}
+                      name={displayName || "Member"}
+                      subtitle={
+                        typeof u === "object"
+                          ? [u.username ? `@${u.username}` : "", u.email].filter(Boolean).join(" • ")
+                          : ""
+                      }
+                      bio={u?.bio || m.bio}
+                      photo={u?.profilePhoto || m.profilePhoto}
+                      to={mid ? `/student/students/${mid}` : undefined}
+                      linkState={{ from: `/student/team/${selectedId}`, fromLabel: "Back to My Team" }}
+                      badges={badges}
+                      chips={u?.skills || m.skills || []}
+                      actions={
+                        isLeaderOfSelected && mid && !isMemberLeader ? (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveMember(mid)}
+                            className="btn-ghost"
+                            title="Remove member"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        ) : null
+                      }
+                    />
                   );
                 })}
-              </ul>
+              </div>
+
+              {isLeaderOfSelected && joinRequests.length > 0 ? (
+                <div className="details-section" style={{ marginTop: "1.25rem", paddingTop: "1rem" }}>
+                  <h4 style={{ margin: "0 0 0.65rem" }}>
+                    Pending Join Requests ({joinRequests.length})
+                  </h4>
+                  <ul className="compact-list">
+                    {joinRequests.map((req) => {
+                      const rid = req._id || req.id;
+                      const reqUser = req.user || {};
+                      const ruid = reqUser._id || reqUser.id;
+                      return (
+                        <li key={rid} className="compact-list-item">
+                          <div>
+                            {ruid ? (
+                              <Link
+                                to={`/student/students/${ruid}`}
+                                state={{ from: `/student/team/${selectedId}`, fromLabel: "Back to My Team" }}
+                                className="item-title-link"
+                              >
+                                {reqUser.fullname || reqUser.username || "Student"}
+                              </Link>
+                            ) : (
+                              <p className="item-title">{reqUser.fullname || reqUser.username || "Student"}</p>
+                            )}
+                            {req.message ? <p className="item-sub">{req.message}</p> : null}
+                          </div>
+                          <div className="actions-row" style={{ marginTop: 0 }}>
+                            <button
+                              type="button"
+                              onClick={() => handleRespondJoinRequest(rid, true)}
+                              className="btn-primary"
+                            >
+                              <Check size={14} /> Accept
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRespondJoinRequest(rid, false)}
+                              className="btn-secondary"
+                            >
+                              <X size={14} /> Reject
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ) : null}
             </section>
           ) : null}
         </div>

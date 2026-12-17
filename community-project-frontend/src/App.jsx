@@ -26,6 +26,7 @@ import { FacultyNotificationsPage } from "./pages/FacultyNotificationsPage";
 import { FacultyProfilePage } from "./pages/FacultyProfilePage";
 import { FacultyProjectDetailsPage } from "./pages/FacultyProjectDetailsPage";
 import { FacultyProjectsPage } from "./pages/FacultyProjectsPage";
+import { FacultyPublicProfilePage } from "./pages/FacultyPublicProfilePage";
 import { FacultyReviewsPage } from "./pages/FacultyReviewsPage";
 import { FacultyStudentsPage } from "./pages/FacultyStudentsPage";
 import { FindFacultyPage } from "./pages/FindFacultyPage";
@@ -139,6 +140,7 @@ function App() {
               <Route path="/student/students" element={<FindStudentsPage />} />
               <Route path="/student/students/:id" element={<StudentPublicProfilePage />} />
               <Route path="/student/faculty" element={<FindFacultyPage />} />
+              <Route path="/student/faculty/:id" element={<FacultyPublicProfilePage />} />
               <Route path="/student/mentorship" element={<StudentMentorshipPage />} />
               <Route path="/student/notifications" element={<StudentNotificationsPage />} />
             </Route>

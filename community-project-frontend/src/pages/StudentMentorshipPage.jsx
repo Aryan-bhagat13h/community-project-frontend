@@ -8,7 +8,7 @@ import {
   removeTeamMentor,
 } from "../api/mentors.api";
 import { listMyTeams } from "../api/teams.api";
-import { StatusBadge } from "../components/StatusBadge";
+import { ProfileCard } from "../components/ProfileCard";
 import { EmptyState, ErrorState, LoadingState } from "../components/StateFeedback";
 
 export function StudentMentorshipPage() {
@@ -162,31 +162,46 @@ export function StudentMentorshipPage() {
           }
         />
       ) : (
-        <div className="card">
-          <div className="card-header-row">
-            <h2>
-              {mentor.user?.fullname || mentor.fullname || "Assigned Faculty Mentor"}
-            </h2>
-            {status ? <StatusBadge value={status} /> : null}
-          </div>
-          <p>
-            <strong>Institution:</strong> {mentor.institution || "—"}
-          </p>
-          <p>
-            <strong>Department:</strong> {mentor.department || "—"}
-          </p>
-
-          <div className="actions-row">
-            {status === "pending" && facultyId ? (
-              <button type="button" onClick={handleCancelRequest} className="btn-secondary">
-                <XCircle size={15} aria-hidden="true" /> Cancel Request
-              </button>
-            ) : (
-              <button type="button" onClick={handleRemoveMentor} className="btn-ghost">
-                <Trash2 size={15} aria-hidden="true" /> Remove Mentor
-              </button>
-            )}
-          </div>
+        <div className="card card-accent-violet">
+          <ProfileCard
+            variant="mentor"
+            name={mentor.user?.fullname || mentor.fullname || "Assigned Faculty Mentor"}
+            subtitle={[mentor.designation, mentor.department, mentor.institution]
+              .filter(Boolean)
+              .join(" • ")}
+            bio={mentor.bio}
+            photo={mentor.profilePhoto}
+            to={facultyId ? `/student/faculty/${facultyId}` : undefined}
+            linkState={{ from: "/student/mentorship", fromLabel: "Back to Mentorship" }}
+            badges={status ? [status] : []}
+            chips={
+              Array.isArray(mentor.mentorshipAreas) && mentor.mentorshipAreas.length > 0
+                ? mentor.mentorshipAreas
+                : mentor.expertise || []
+            }
+            actions={
+              <div className="actions-row" style={{ marginTop: 0 }}>
+                {facultyId ? (
+                  <Link
+                    to={`/student/faculty/${facultyId}`}
+                    state={{ from: "/student/mentorship", fromLabel: "Back to Mentorship" }}
+                    className="btn-secondary-link"
+                  >
+                    View Profile
+                  </Link>
+                ) : null}
+                {status === "pending" && facultyId ? (
+                  <button type="button" onClick={handleCancelRequest} className="btn-secondary">
+                    <XCircle size={15} aria-hidden="true" /> Cancel Request
+                  </button>
+                ) : (
+                  <button type="button" onClick={handleRemoveMentor} className="btn-ghost">
+                    <Trash2 size={15} aria-hidden="true" /> Remove Mentor
+                  </button>
+                )}
+              </div>
+            }
+          />
         </div>
       )}
     </div>

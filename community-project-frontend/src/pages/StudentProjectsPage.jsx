@@ -128,6 +128,13 @@ export function StudentProjectsPage() {
               typeof proj.problemId === "object"
                 ? proj.problemId?.title
                 : proj.problem?.title;
+            const mentor = proj.mentor || null;
+            const mentorId = mentor?._id || mentor?.id;
+            const mentorUser = mentor?.user || {};
+            const mentorName = mentorUser.fullname || mentorUser.username || "Faculty Mentor";
+            const mentorMeta = [mentor?.designation, mentor?.department, mentor?.institution]
+              .filter(Boolean)
+              .join(" • ");
             return (
               <article key={pid} className="entity-card">
                 <div className="entity-card-top">
@@ -147,6 +154,38 @@ export function StudentProjectsPage() {
                 {probTitle ? (
                   <p className="entity-card-sub">Problem: {probTitle}</p>
                 ) : null}
+
+                <div className="mentor-summary-box">
+                  <div className="sidebar-avatar" aria-hidden="true">
+                    {mentor?.profilePhoto ? (
+                      <img src={mentor.profilePhoto} alt="" className="sidebar-avatar-img" />
+                    ) : (
+                      (mentor ? mentorName : "M").charAt(0).toUpperCase()
+                    )}
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    {mentor ? (
+                      <>
+                        <div className="badge-row" style={{ alignItems: "center" }}>
+                          <Link
+                            to={`/student/faculty/${mentorId}`}
+                            state={{ from: "/student/projects", fromLabel: "Back to My Projects" }}
+                            className="item-title-link"
+                          >
+                            {mentorName}
+                          </Link>
+                          <StatusBadge
+                            value={proj.mentorStatus === "accepted" ? "verified" : "pending"}
+                          />
+                        </div>
+                        {mentorMeta ? <p className="item-sub">{mentorMeta}</p> : null}
+                      </>
+                    ) : (
+                      <span className="muted-note">No mentor assigned</span>
+                    )}
+                  </div>
+                </div>
+
                 <div className="actions-row">
                   <Link to={`/student/projects/${pid}`} className="btn-primary-link">
                     Open Workspace
