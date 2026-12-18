@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bookmark, CheckCircle2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { getApiErrorMessage } from "../api/axios";
 import {
   adoptProblem,
@@ -52,12 +52,13 @@ const FILTERS = [
 ];
 
 export function StudentProblemsPage() {
-  const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState({
-    severity: "",
-    urgency: "",
-    locationType: "",
-  });
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
+  const [filters, setFilters] = useState(() => ({
+    severity: searchParams.get("severity") || "",
+    urgency: searchParams.get("urgency") || "",
+    locationType: searchParams.get("locationType") || "",
+  }));
   const [page, setPage] = useState(1);
   const [problems, setProblems] = useState([]);
   const [pagination, setPagination] = useState(null);

@@ -17,6 +17,7 @@ import { listMyProjects } from "../api/projects.api";
 import { listMyTeams } from "../api/teams.api";
 import { StatusBadge } from "../components/StatusBadge";
 import { EmptyState, LoadingState } from "../components/StateFeedback";
+import { RecommendedProblemsSection } from "../components/RecommendedProblemsSection";
 import { useAuth } from "../context/authContext";
 
 export function StudentDashboard() {
@@ -174,6 +175,9 @@ export function StudentDashboard() {
           <span className="telemetry-lbl">Saved Problems</span>
         </div>
       </div>
+
+      {/* AI-Powered Problem Recommendations */}
+      <RecommendedProblemsSection onProblemAdopted={loadDashboard} />
 
       <div className="workspace-bento">
         <div className="bento-col">

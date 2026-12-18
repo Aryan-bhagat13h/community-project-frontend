@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import { listAdminProblems } from "../api/admin.api";
+import { autoVerifyPendingAdminProblems, listAdminProblems } from "../api/admin.api";
 import { getApiErrorMessage } from "../api/axios";
 import { FilterControls } from "../components/FilterControls";
 import { SearchBar } from "../components/SearchBar";
@@ -39,6 +40,8 @@ export function AdminProblemsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadTick, setReloadTick] = useState(0);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiFeedback, setAiFeedback] = useState({ type: "", message: "" });
 
   useEffect(() => {
     let active = true;
@@ -75,6 +78,31 @@ export function AdminProblemsPage() {
   const reload = useCallback(() => setReloadTick((t) => t + 1), []);
   const totalPages = pagination?.totalPages || 1;
 
+  const handleBatchAutoVerify = async () => {
+    if (aiBusy) return;
+    setAiBusy(true);
+    setAiFeedback({ type: "", message: "" });
+    try {
+      const res = await autoVerifyPendingAdminProblems(10);
+      const count = res?.data?.processed ?? 0;
+      setAiFeedback({
+        type: "success",
+        message:
+          count > 0
+            ? `AI processed ${count} pending problem(s).`
+            : "No pending problems needed AI verification.",
+      });
+      reload();
+    } catch (err) {
+      setAiFeedback({
+        type: "error",
+        message: getApiErrorMessage(err, "AI auto-verification failed."),
+      });
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
   return (
     <div className="portal-page">
       <div className="portal-page-header">
@@ -84,7 +112,27 @@ export function AdminProblemsPage() {
             Review submitted problems, verify or reject entries, and assign severity and urgency.
           </p>
         </div>
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={handleBatchAutoVerify}
+          disabled={aiBusy}
+        >
+          <Sparkles size={15} aria-hidden="true" />
+          {aiBusy ? "AI Verifying..." : "AI Auto-Verify Pending"}
+        </button>
       </div>
+
+      {aiFeedback.message ? (
+        <div
+          className={`alert ${
+            aiFeedback.type === "success" ? "alert-success" : "alert-error"
+          }`}
+          style={{ marginBottom: "1rem" }}
+        >
+          {aiFeedback.message}
+        </div>
+      ) : null}
 
       <div className="toolbar-row">
         <SearchBar

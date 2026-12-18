@@ -39,6 +39,7 @@ export function StudentTeamsPage() {
   const [joinTeamId, setJoinTeamId] = useState("");
   const [joinMsg, setJoinMsg] = useState("");
   const [memberUserId, setMemberUserId] = useState("");
+  const [addingMember, setAddingMember] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -147,15 +148,26 @@ export function StudentTeamsPage() {
 
   const handleAddMember = async (e) => {
     e.preventDefault();
-    if (!selectedId || !memberUserId.trim()) return;
+    if (!selectedId) return;
+    const raw = memberUserId.trim();
+    if (!raw) {
+      setFeedback({
+        type: "error",
+        message: "Enter a student's User ID, username, or email to add.",
+      });
+      return;
+    }
+    setAddingMember(true);
     setFeedback({ type: "", message: "" });
     try {
-      await addTeamMembers(selectedId, [memberUserId.trim()]);
+      await addTeamMembers(selectedId, [raw]);
       setMemberUserId("");
       setFeedback({ type: "success", message: "Member added to team." });
       reload();
     } catch (err) {
       setFeedback({ type: "error", message: getApiErrorMessage(err, "Failed to add member.") });
+    } finally {
+      setAddingMember(false);
     }
   };
 
@@ -398,16 +410,23 @@ export function StudentTeamsPage() {
               ) : null}
 
               {isLeaderOfSelected ? (
-                <form onSubmit={handleAddMember} className="toolbar-row">
+                <form
+                  onSubmit={handleAddMember}
+                  className="toolbar-row"
+                  style={{ alignItems: "center", marginBottom: "0.9rem" }}
+                >
                   <input
                     type="text"
                     value={memberUserId}
                     onChange={(e) => setMemberUserId(e.target.value)}
-                    placeholder="Add member by User ID..."
+                    placeholder="Add member by User ID, @username, or email..."
                     className="search-bar-input"
+                    style={{ flex: 1, minWidth: "200px", paddingLeft: "0.85rem", paddingRight: "0.85rem" }}
+                    disabled={addingMember}
                   />
-                  <button type="submit" className="btn-secondary">
-                    <UserPlus size={15} aria-hidden="true" /> Add
+                  <button type="submit" className="btn-secondary" disabled={addingMember}>
+                    <UserPlus size={15} aria-hidden="true" />{" "}
+                    {addingMember ? "Adding..." : "Add"}
                   </button>
                 </form>
               ) : null}

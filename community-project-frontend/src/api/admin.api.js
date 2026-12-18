@@ -108,6 +108,16 @@ export async function listAdminProblems(params = {}) {
   return response.data;
 }
 
+export async function autoVerifyAdminProblem(problemId) {
+  const response = await api.post(`/admin/problems/${problemId}/auto-verify`);
+  return response.data;
+}
+
+export async function autoVerifyPendingAdminProblems(limit = 10) {
+  const response = await api.post("/admin/problems/auto-verify", { limit });
+  return response.data;
+}
+
 export async function setProblemVerificationStatus(problemId, verificationStatus) {
   const response = await api.patch(`/admin/problems/${problemId}/status`, {
     verificationStatus,

@@ -13,6 +13,21 @@ export async function browseStudentProblems(params = {}) {
   return response.data;
 }
 
+export async function getProblemRecommendations(params = {}) {
+  const response = await api.get("/students/problems/recommendations", {
+    params: cleanParams(params),
+  });
+  return response.data;
+}
+
+export async function submitRecommendationFeedback(problemId, feedback) {
+  const response = await api.post(
+    `/students/problems/${problemId}/recommendation-feedback`,
+    { feedback }
+  );
+  return response.data;
+}
+
 export async function listAdminProblems(params = {}) {
   const response = await api.get("/admin/problems", {
     params: cleanParams(params),

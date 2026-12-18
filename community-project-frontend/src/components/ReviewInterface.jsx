@@ -135,17 +135,16 @@ export function ReviewInterface({
         technicalDepthScore === "" ||
         impactScore === "" ||
         documentationScore === "" ||
-        presentationScore === "" ||
-        !grade.trim()
+        presentationScore === ""
       ) {
         setFeedbackMsg({
           type: "error",
-          message: "All 5 evaluation scores and Grade are required to approve a final report.",
+          message: "All 5 evaluation scores (1–5) are required to approve a final report.",
         });
         return;
       }
       return runAction(
-        "Approve this final report with these scores and grade?",
+        "Approve this final report with these scores?",
         () =>
           approveFacultyFinalReport(id, {
             completenessScore: Number(completenessScore),
@@ -153,7 +152,7 @@ export function ReviewInterface({
             impactScore: Number(impactScore),
             documentationScore: Number(documentationScore),
             presentationScore: Number(presentationScore),
-            grade: grade.trim(),
+            ...(grade.trim() ? { grade: grade.trim() } : {}),
             ...(feedbackText.trim() ? { feedback: feedbackText.trim() } : {}),
             ...(suggestionsText.trim() ? { suggestions: parseList(suggestionsText) } : {}),
           }),
@@ -199,6 +198,20 @@ export function ReviewInterface({
       );
     }
     if (type === "test-report") {
+      if (feedbackText.trim().length < 10) {
+        setFeedbackMsg({
+          type: "error",
+          message: "Feedback must be at least 10 characters when requesting test report changes.",
+        });
+        return;
+      }
+      if (!suggestionsText.trim()) {
+        setFeedbackMsg({
+          type: "error",
+          message: "Enter at least one required change in Suggestions / Required Changes.",
+        });
+        return;
+      }
       return runAction(
         "Request changes on this test report?",
         () =>
@@ -207,13 +220,27 @@ export function ReviewInterface({
             ...(testCoverageScore !== "" ? { testCoverageScore: Number(testCoverageScore) } : {}),
             ...(resultAccuracyScore !== "" ? { resultAccuracyScore: Number(resultAccuracyScore) } : {}),
             ...(evidenceScore !== "" ? { evidenceScore: Number(evidenceScore) } : {}),
-            ...(feedbackText.trim() ? { feedback: feedbackText.trim() } : {}),
-            ...(suggestionsText.trim() ? { requiredChanges: parseList(suggestionsText) } : {}),
+            feedback: feedbackText.trim(),
+            requiredChanges: parseList(suggestionsText),
           }),
         "Changes requested on test report."
       );
     }
     if (type === "final-report") {
+      if (feedbackText.trim().length < 10) {
+        setFeedbackMsg({
+          type: "error",
+          message: "Feedback must be at least 10 characters when requesting final report changes.",
+        });
+        return;
+      }
+      if (!suggestionsText.trim()) {
+        setFeedbackMsg({
+          type: "error",
+          message: "Enter at least one required change in Suggestions / Required Changes.",
+        });
+        return;
+      }
       return runAction(
         "Request changes on this final report?",
         () =>
@@ -223,8 +250,8 @@ export function ReviewInterface({
             ...(impactScore !== "" ? { impactScore: Number(impactScore) } : {}),
             ...(documentationScore !== "" ? { documentationScore: Number(documentationScore) } : {}),
             ...(presentationScore !== "" ? { presentationScore: Number(presentationScore) } : {}),
-            ...(suggestionsText.trim() ? { requiredChanges: parseList(suggestionsText) } : {}),
-            ...(feedbackText.trim() ? { feedback: feedbackText.trim() } : {}),
+            requiredChanges: parseList(suggestionsText),
+            feedback: feedbackText.trim(),
           }),
         "Changes requested on final report."
       );
@@ -258,6 +285,13 @@ export function ReviewInterface({
       );
     }
     if (type === "test-report") {
+      if (feedbackText.trim().length < 10) {
+        setFeedbackMsg({
+          type: "error",
+          message: "Rejection reason must be at least 10 characters.",
+        });
+        return;
+      }
       return runAction(
         "Reject this test report?",
         () => rejectFacultyTestReport(id, { feedback: feedbackText.trim() }),
@@ -265,6 +299,13 @@ export function ReviewInterface({
       );
     }
     if (type === "final-report") {
+      if (feedbackText.trim().length < 10) {
+        setFeedbackMsg({
+          type: "error",
+          message: "Rejection reason must be at least 10 characters.",
+        });
+        return;
+      }
       return runAction(
         "Reject this final report? Project status will move to on_hold.",
         () => rejectFacultyFinalReport(id, { feedback: feedbackText.trim() }),
@@ -517,20 +558,43 @@ export function ReviewInterface({
                 <input id="fr-s5" type="number" value={presentationScore} onChange={(e) => setPresentationScore(e.target.value)} />
               </div>
               <div className="form-group">
-                <label htmlFor="fr-grd">Grade *</label>
-                <input id="fr-grd" value={grade} onChange={(e) => setGrade(e.target.value)} placeholder="e.g. A+" />
+                <label htmlFor="fr-grd">Grade (optional)</label>
+                <input id="fr-grd" value={grade} onChange={(e) => setGrade(e.target.value)} placeholder="Auto-calculated if blank (A+..F)" />
               </div>
             </div>
           ) : null}
 
-          {(type === "proposal" || type === "prototype") ? (
+          {type === "proposal" ? (
+            <div className="form-group">
+              <label htmlFor="rev-sec">Proposal Section</label>
+              <select
+                id="rev-sec"
+                value={sectionText || "general"}
+                onChange={(e) => setSectionText(e.target.value)}
+              >
+                <option value="general">General</option>
+                <option value="title">Title</option>
+                <option value="description">Description</option>
+                <option value="problemSummary">Problem Summary</option>
+                <option value="rootCauses">Root Causes</option>
+                <option value="peopleAffected">People Affected</option>
+                <option value="solution">Solution</option>
+                <option value="resources">Resources</option>
+                <option value="budget">Budget</option>
+                <option value="timeline">Timeline</option>
+                <option value="beneficiaries">Beneficiaries</option>
+                <option value="riskAssessment">Risk Assessment</option>
+                <option value="attachments">Attachments</option>
+              </select>
+            </div>
+          ) : type === "prototype" ? (
             <div className="form-group">
               <label htmlFor="rev-sec">Section (optional)</label>
               <input
                 id="rev-sec"
                 value={sectionText}
                 onChange={(e) => setSectionText(e.target.value)}
-                placeholder="e.g. Methodology / Architecture"
+                placeholder="e.g. Architecture / Demo UI"
               />
             </div>
           ) : null}
